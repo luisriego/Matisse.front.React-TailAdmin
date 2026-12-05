@@ -22,6 +22,8 @@ The API is organized into the following Bounded Contexts, each representing a sp
 - [BillingPolicy](#billingpolicy)
 - [Slip](#slip)
 - [User](#user)
+- [Ledger](#ledger)
+- [Setup](#setup)
 
 ---
 
@@ -960,6 +962,51 @@ Retrieves a single resident unit by its ID.
 -   `200 OK`: The request was successful.
 -   `404 Not Found`: The specified resident unit does not exist.
 
+### `PATCH /api/v1/resident-unit/{id}/ideal-fraction`
+
+Updates the ideal fraction (`idealFraction`) for a resident unit.
+
+**Parameters:**
+
+-   `id` (string, required): The UUID of the resident unit.
+
+**Request Body:**
+
+```json
+{
+  "idealFraction": 0.08333333
+}
+```
+
+**Responses:**
+
+-   `200 OK`: Ideal fraction updated successfully.
+-   `400 Bad Request`: Validation error (fraction <= 0 or invalid number).
+-   `404 Not Found`: Resident unit not found.
+
+### `PATCH /api/v1/resident-unit/{id}/recipients`
+
+Appends a new notification recipient (name and email) to the resident unit.
+
+**Parameters:**
+
+-   `id` (string, required): The UUID of the resident unit.
+
+**Request Body:**
+
+```json
+{
+  "name": "Maria Silva",
+  "email": "maria.silva@example.com"
+}
+```
+
+**Responses:**
+
+-   `200 OK`: Recipient appended successfully (returns empty body 200 OK).
+-   `400 Bad Request`: Invalid recipient name or email.
+-   `404 Not Found`: Resident unit not found.
+
 ---
 
 ## BillingPolicy
@@ -1021,28 +1068,16 @@ The Slip context manages the generation and sending of slips.
 
 ### `POST /api/v1/slips/generation`
 
-Generates slips for a specific month.
+Generates slips for a specific target month.
 
 **Request Body:**
 
 ```json
 {
-  "id": "4e4d638a-9d62-45f2-a114-b668f3928e17",
-  "unit": "AP-501",
-  "idealFraction": 0.18131761,
-  "isActive": true,
-  "createdAt": "2025-06-21 00:59:01",
-  "updatedAt": null,
-  "notificationRecipients": [
-    {
-      "name": "Inmobiliaria XYZ",
-      "email": "admin@inmobiliaria.com"
-    },
-    {
-      "name": "Orlando",
-      "email": "orlando@email.com"
-    }
-  ]
+  "targetMonth": "2026-03",
+  "force": false,
+  "extraFee": 10000,
+  "reserveFund": 5000
 }
 ```
 
@@ -1050,11 +1085,61 @@ Generates slips for a specific month.
 
 -   `targetMonth` (string, required): The target month for slip generation (format: `YYYY-MM`).
 -   `force` (boolean, optional): Whether to force regeneration of slips if they already exist for the target month. Defaults to `false`.
+-   `extraFee` (integer, optional): Extra fee amount in cents (minor currency units).
+-   `reserveFund` (integer, optional): Reserve fund amount in cents (minor currency units).
 
 **Responses:**
 
--   `201 Created`: The slip generation process was initiated successfully.
--   `400 Bad Request`: The request was malformed or validation failed.
+-   `201 Created`: Slips generated successfully. Returns an array or list of generated slip UUIDs.
+-   `400 Bad Request`: Validation error or invalid month format.
+-   `409 Conflict`: Period already closed or slips already exist and `force` is `false`.
+
+### `GET /api/v1/slips/by-month`
+
+Retrieves all slips for a target month.
+
+**Query Parameters:**
+
+-   `targetMonth` (string, required): Format `YYYY-MM`.
+
+**Responses:**
+
+-   `200 OK`: Returns an array of slip objects including resident unit details and payment status.
+
+**Example Response:**
+
+```json
+[
+  {
+    "id": "e4b8b3f0-6b7a-4f2a-8b8b-3b3b3b3b3b3e",
+    "amount": 54200,
+    "status": "pending",
+    "dueDate": "2026-03-10",
+    "description": "Boleto de condomínio 2026-03",
+    "createdAt": "2026-03-01 08:00:00",
+    "residentUnit": {
+      "id": "u4b8b3f0-6b7a-4f2a-8b8b-3b3b3b3b3b3u",
+      "unit": "101",
+      "idealFraction": 0.0833
+    }
+  }
+]
+```
+
+### `POST /api/v1/periods/{targetMonth}/close`
+
+Closes the accounting period for the specified month, locking all associated slips and preventing further expense/income alterations for that period.
+
+**Path Parameters:**
+
+-   `targetMonth` (string, required): Month to close in `YYYY-MM` format.
+
+**Responses:**
+
+-   `200 OK`: Period closed successfully (`{"message": "Period closed successfully."}`).
+-   `400 Bad Request`: Invalid month format.
+-   `409 Conflict`: Period is already closed.
+-   `422 Unprocessable Entity`: No slips found to close for the specified period.
 
 ### `POST /api/v1/slips/bulk-send`
 
@@ -1279,13 +1364,41 @@ Changes the password for the currently authenticated user.
 -   `400 Bad Request`: The old password was incorrect or the new password is invalid.
 -   `401 Unauthorized`: The user is not authenticated.
 
+### `GET /api/v1/users/me`
+
+Retrieves the profile of the currently authenticated user based on their JWT token. Available to all authenticated roles (`ROLE_USER`, `ROLE_SYNDIC`, `ROLE_ADMIN`).
+
+**Responses:**
+
+-   `200 OK`: Current user profile.
+-   `401 Unauthorized`: Token missing or invalid.
+-   `404 Not Found`: User not found.
+
+**Example Response:**
+
+```json
+{
+  "id": "u4e8b3f0-6b7a-4f2a-8b8b-3b3b3b3b3b3u",
+  "name": "John",
+  "lastName": "Doe",
+  "email": "john.doe@example.com",
+  "roles": ["ROLE_USER"],
+  "isActive": true,
+  "residentUnit": {
+    "id": "e4b8b3f0-6b7a-4f2a-8b8b-3b3b3b3b3b3e",
+    "unit": "101"
+  }
+}
+```
+
 ### `GET /api/v1/users`
 
-Retrieves a list of all users.
+Retrieves a list of all users in the system. **Restricted to syndic/administrator accounts (`ROLE_SYNDIC` or `ROLE_ADMIN`)**. Regular residents (`ROLE_USER`) receive a `403 Forbidden` response.
 
 **Responses:**
 
 -   `200 OK`: The request was successful.
+-   `403 Forbidden`: User does not have syndic or admin role.
 
 **Example Response:**
 
@@ -1465,3 +1578,108 @@ Appends a recipient to a resident unit.
   ]
 }
 ```
+
+---
+
+## Ledger
+
+The Ledger context coordinates accounting movements across accounts, expenses, and incomes.
+
+### `GET /api/v1/ledger/movements/{year}/{month}`
+
+Retrieves unified ledger movements for a specific month, optionally filtered by account.
+
+**Parameters:**
+
+-   `year` (integer, in path, required): Year (e.g. 2026).
+-   `month` (integer, in path, required): Month 1-12.
+-   `accountId` (string, in query, optional): UUID to filter movements for a specific financial account.
+
+**Responses:**
+
+-   `200 OK`: Ledger movements list sorted chronologically.
+-   `401 Unauthorized`: Missing or invalid token.
+
+**Example Response:**
+
+```json
+{
+  "month": "2026-03",
+  "movements": [
+    {
+      "kind": "income",
+      "occurredOn": "2026-03-05",
+      "id": "2c29da0c-aaaa-bbbb-cccc-111111111111",
+      "payload": {
+        "id": "2c29da0c-aaaa-bbbb-cccc-111111111111",
+        "amount": 55000,
+        "description": "Taxa de Condomínio",
+        "type": { "name": "Condomínio" }
+      }
+    },
+    {
+      "kind": "expense",
+      "occurredOn": "2026-03-10",
+      "id": "5a29da0c-aaaa-bbbb-cccc-222222222222",
+      "payload": {
+        "id": "5a29da0c-aaaa-bbbb-cccc-222222222222",
+        "amount": 12500,
+        "description": "Manutenção elevadores",
+        "type": { "name": "Manutenção" }
+      }
+    }
+  ]
+}
+```
+
+---
+
+## Setup
+
+The Setup context provides endpoints for initializing condominium balances and configuration during onboarding or statement reconciliation.
+
+### `POST /api/v1/setup/initial-balances/preview`
+
+Generates an initial balance preview from statement or CSV reconciliation drafts.
+
+**Request Body:**
+
+```json
+{
+  "statementPeriod": "2026-01",
+  "draftAccounts": [
+    {
+      "accountId": "a7b7b3f0-6b7a-4f2a-8b8b-3b3b3b3b3b3b",
+      "suggestedBalanceCents": 150000
+    }
+  ]
+}
+```
+
+**Responses:**
+
+-   `200 OK`: Reconciliation preview with validated balances and any discrepancies.
+-   `400 Bad Request`: Invalid statement period or draft format.
+
+### `POST /api/v1/setup/initial-balances/confirm`
+
+Confirms and sets opening balances in bulk across multiple accounts.
+
+**Request Body:**
+
+```json
+{
+  "balances": [
+    {
+      "accountId": "a7b7b3f0-6b7a-4f2a-8b8b-3b3b3b3b3b3b",
+      "amountCents": 150000,
+      "initialDate": "2026-01-01"
+    }
+  ]
+}
+```
+
+**Responses:**
+
+-   `200 OK`: Initial balances set and journaled successfully.
+-   `400 Bad Request`: Validation failure.

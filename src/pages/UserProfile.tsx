@@ -18,24 +18,49 @@ const UserProfile: React.FC = () => {
   const fetchUserProfile = useCallback(async (userId: string, token: string) => {
     try {
       setLoading(true);
-      const response = await fetch(`/api/v1/users/${userId}`, {
+      let response = await fetch('/api/v1/users/me', {
         headers: {
-          'Authorization': `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       });
+
+      if (response.status === 404 || !response.ok) {
+        response = await fetch(`/api/v1/users/${userId}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+      }
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      const data: User = await response.json();
-      setUser(data);
 
-      
-      const { residentUnit, ...userData } = data;
+      const data = await response.json();
+      let completeUser: User = data;
+
+      // If /me returned residentUnitId but no residentUnit object, fetch the unit details
+      if (data && data.residentUnitId && !data.residentUnit) {
+        try {
+          const unitRes = await fetch(`/api/v1/resident-unit/${data.residentUnitId}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (unitRes.ok) {
+            const unitData = await unitRes.json();
+            completeUser = { ...data, residentUnit: unitData };
+          }
+        } catch {
+          // ignore unit fetch error
+        }
+      }
+
+      setUser(completeUser);
+
+      const { residentUnit, ...userData } = completeUser;
       sessionStorage.setItem('user', JSON.stringify(userData));
       if (residentUnit) {
         sessionStorage.setItem('unit', JSON.stringify(residentUnit));
       }
-
     } catch (err) {
       setError((err as Error).message);
     } finally {

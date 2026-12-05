@@ -57,7 +57,7 @@ const EditAccountModal: React.FC<EditAccountModalProps> = ({ isOpen, onClose, ac
         onAccountUpdate();
         onClose();
       } else {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({}));
         setError(errorData.message || 'Ocorreu um erro ao atualizar a conta.');
         console.error('Error updating account:', errorData);
       }

@@ -26,6 +26,11 @@ export default function Users() {
           },
         });
 
+        if (response.status === 403) {
+          setError("Apenas o síndico tem permissão para visualizar e gerenciar a lista de usuários.");
+          return;
+        }
+
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
@@ -84,7 +89,11 @@ export default function Users() {
     }
 
     if (error) {
-      return <p>Erro ao carregar dados: {error}</p>;
+      return (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200">
+          <p className="font-medium text-theme-sm">{error}</p>
+        </div>
+      );
     }
 
     return <DataTable columns={columns} data={users} />;

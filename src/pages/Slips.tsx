@@ -352,6 +352,8 @@ const Slips: React.FC = () => {
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
   const [confirmationModalContent, setConfirmationModalContent] = useState({ title: '', message: '' });
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isClosingPeriod, setIsClosingPeriod] = useState(false);
+  const [isPeriodClosed, setIsPeriodClosed] = useState(false);
   const [isExplainModalOpen, setIsExplainModalOpen] = useState(false);
   const [isLoadingExplain, setIsLoadingExplain] = useState(false);
   const [explainError, setExplainError] = useState<string | null>(null);
@@ -374,6 +376,7 @@ const Slips: React.FC = () => {
     let cancelled = false;
     const ym = monthKey(targetMonth);
     setParamsLoadedYm(null);
+    setIsPeriodClosed(false);
 
     const cached = loadConventionForMonth(ym);
     setExtraFee(cached.extraFee);
@@ -1311,6 +1314,58 @@ const Slips: React.FC = () => {
     }
   };
 
+  const handleClosePeriod = async () => {
+    if (!targetMonth) return;
+    const year = targetMonth.getFullYear();
+    const month = targetMonth.getMonth() + 1;
+    const formattedMonth = `${year}-${month.toString().padStart(2, '0')}`;
+
+    setIsClosingPeriod(true);
+    setPageError(null);
+    setSuccess(null);
+
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) throw new Error("Token de autenticação não encontrado.");
+
+      const response = await fetch(`/api/v1/periods/${formattedMonth}/close`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        setIsPeriodClosed(true);
+        setSuccess(`Período contábil ${formattedMonth} fechado com sucesso!`);
+        return;
+      }
+
+      if (response.status === 409) {
+        setIsPeriodClosed(true);
+        setPageError(`O período ${formattedMonth} já se encontra fechado.`);
+        return;
+      }
+
+      if (response.status === 422) {
+        setPageError(`Não é possível fechar o período ${formattedMonth}: nenhum boleto associado a este período.`);
+        return;
+      }
+
+      const errData = await response.json().catch(() => null);
+      throw new Error(errData?.message || `Erro ao fechar período contábil (${response.status})`);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setPageError(err.message);
+      } else {
+        setPageError("Ocorreu um erro desconhecido ao fechar o período.");
+      }
+    } finally {
+      setIsClosingPeriod(false);
+    }
+  };
+
   const handleOpenGasModal = (reading: GasReading) => {
     
     setSelectedGasReading(reading);
@@ -1633,7 +1688,20 @@ const Slips: React.FC = () => {
               {gasMonthMappingLabel}
             </div>
           )}
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {isPeriodClosed && (
+              <span className="inline-flex items-center rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                🔒 Período Fechado
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleClosePeriod}
+              disabled={isClosingPeriod || isPeriodClosed}
+              className="inline-flex items-center justify-center rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-900 shadow-theme-xs hover:bg-amber-100 disabled:opacity-50 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-900/50"
+            >
+              {isClosingPeriod ? "A fechar período…" : "Fechar Período Contábil"}
+            </button>
             <button
               type="button"
               onClick={handleOpenExplainModal}

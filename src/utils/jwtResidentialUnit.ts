@@ -79,3 +79,21 @@ export function tokenHasResidentialUnit(token: string | null | undefined): boole
     return false;
   }
 }
+
+export function getUserRolesFromToken(token: string | null | undefined): string[] {
+  if (!token) return [];
+  try {
+    const decoded = jwtDecode<JwtPayload & { roles?: unknown }>(token);
+    if (Array.isArray(decoded.roles)) {
+      return decoded.roles.map(String);
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+export function isUserSyndic(token: string | null | undefined): boolean {
+  const roles = getUserRolesFromToken(token);
+  return roles.includes("ROLE_SYNDIC") || roles.includes("ROLE_ADMIN");
+}

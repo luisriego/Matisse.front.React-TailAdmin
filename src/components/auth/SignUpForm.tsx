@@ -36,8 +36,18 @@ export default function SignUpForm() {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Falha ao registrar");
+        const errorData = (await response.json().catch(() => null)) as {
+          message?: string;
+          error?: string;
+        } | null;
+        const msg = errorData?.error || errorData?.message;
+        if (msg) {
+          throw new Error(msg);
+        }
+        if (response.status === 502 || response.status === 504 || response.status === 500) {
+          throw new Error("O servidor backend está indisponível ou em reinicialização. Tente novamente.");
+        }
+        throw new Error(`Falha ao registrar (código ${response.status}).`);
       }
 
       navigate("/signin", {

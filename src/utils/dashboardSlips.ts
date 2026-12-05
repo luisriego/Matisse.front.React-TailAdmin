@@ -72,7 +72,9 @@ export async function resolveSlipsForMonth(
   const byId = new Map<string, DashboardSlip>();
 
   const listUrls = [
+    `/api/v1/slips/by-month?targetMonth=${ym}`,
     `/api/v1/slips?targetMonth=${ym}`,
+    `/api/v1/slips`,
     `/api/v1/slips/date-range/${year}/${month}`,
   ];
 

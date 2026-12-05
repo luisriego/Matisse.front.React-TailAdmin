@@ -9,6 +9,9 @@ export async function extractApiErrorMessage(
   if (body && typeof body.message === "string" && body.message.trim()) {
     return body.message.trim();
   }
+  if (body && typeof body.error === "string" && body.error.trim()) {
+    return body.error.trim();
+  }
   if (body && typeof body.detail === "string" && body.detail.trim()) {
     return body.detail.trim();
   }

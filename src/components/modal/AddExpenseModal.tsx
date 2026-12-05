@@ -5,6 +5,7 @@ import SuccessAlert from '../common/alerts/SuccessAlert';
 import ErrorAlert from '../common/alerts/ErrorAlert';
 import DatePicker from '../form/date-picker';
 import { Hook } from 'flatpickr/dist/types/options';
+import { extractApiErrorMessage } from '../../utils/extractApiErrorMessage';
 
 interface ExpenseType {
   id: string;
@@ -117,8 +118,8 @@ const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
         throw new Error("Token de autenticação não encontrado.");
       }
 
-      let endpoint = '/api/v1/expenses';
-      let method = 'POST';
+      let endpoint = '/api/v1/expenses/enter';
+      let method = 'PUT';
       let payload: any;
 
       if (isRecurring) {
@@ -130,12 +131,20 @@ const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
             throw new Error("Debe ingresar un monto válido si 'Valor Predefinido?' está marcado.");
         }
 
+        if (!dueDay || isNaN(Number(dueDay)) || Number(dueDay) < 1 || Number(dueDay) > 31) {
+          throw new Error("Por favor, informe um dia de vencimento válido (entre 1 e 31).");
+        }
+
+        if (monthsOfYear.length === 0) {
+          throw new Error("Por favor, selecione ao menos um mês de recorrência.");
+        }
+
         payload = {
           id: uuidv4(),
           amount: hasPredefinedAmount && !isNaN(parsedAmount) ? Math.round(parsedAmount * 100) : 0,
           type: expenseTypeId,
           accountId,
-          dueDay: dueDay,
+          dueDay: Number(dueDay),
           monthsOfYear: monthsOfYear,
           description: description || null,
           hasPredefinedAmount: hasPredefinedAmount,
@@ -144,11 +153,14 @@ const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
         if (!expenseDate) {
           throw new Error("Por favor, selecione a data da despesa.");
         }
+        const pad = (n: number) => String(n).padStart(2, "0");
+        const formattedDueDate = `${expenseDate.getFullYear()}-${pad(expenseDate.getMonth() + 1)}-${pad(expenseDate.getDate())}`;
+
         payload = {
           id: uuidv4(),
           description,
           amount: Math.round(parseFloat(amount) * 100),
-          dueDate: expenseDate.toISOString().split('T')[0],
+          dueDate: formattedDueDate,
           type: expenseTypeId,
           accountId,
           isActive,
@@ -166,8 +178,8 @@ const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Falha ao criar a despesa.');
+        const errorMsg = await extractApiErrorMessage(response, 'Falha ao criar a despesa.');
+        throw new Error(errorMsg);
       }
 
       setSuccess('Despesa criada com sucesso!');
@@ -243,7 +255,7 @@ const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                 {isRecurring ? (
                   <div className="sm:col-span-1"> 
                     <label htmlFor="dueDay" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Dia Vto.</label>
-                    <input type="number" id="dueDay" value={dueDay} onChange={(e) => setDueDay(parseInt(e.target.value))} required min="1" max="31" className="h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800" />
+                    <input type="number" id="dueDay" value={dueDay} onChange={(e) => setDueDay(e.target.value === '' ? '' : parseInt(e.target.value, 10))} required min="1" max="31" className="h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800" />
                   </div>
                 ) : (
                   <div className="sm:col-span-2"> 

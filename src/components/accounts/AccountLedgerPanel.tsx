@@ -43,6 +43,19 @@ export default function AccountLedgerPanel({
   const [incomesOk, setIncomesOk] = useState<boolean | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
+  const now = new Date();
+  const currentYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const [selectedMonth, setSelectedMonth] = useState<string>(currentYm);
+
+  const monthOptions = useMemo(() => {
+    return Array.from({ length: 24 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      const label = d.toLocaleDateString("pt-BR", { month: "short", year: "numeric" });
+      return { value: val, label };
+    });
+  }, []);
+
   const load = useCallback(async () => {
     abortRef.current?.abort();
     const ac = new AbortController();
@@ -62,27 +75,74 @@ export default function AccountLedgerPanel({
     const headers = { Authorization: `Bearer ${token}` };
 
     try {
-      const now = new Date();
-      /** Últimos 24 meses, pedidos en lotes para no saturar o browser nem o servidor. */
-      const monthSlots = Array.from({ length: 24 }, (_, i) => {
-        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        return { y: d.getFullYear(), m: d.getMonth() + 1 };
-      });
-
-      const [balRes, incRes, globalRes] = await Promise.all([
-        fetch(`/api/v1/accounts/${accountId}/balance`, { headers, signal }),
-        fetch("/api/v1/incomes", { headers, signal }),
-        fetch("/api/v1/expenses", { headers, signal }),
-      ]);
-
+      // 1. Fetch balance
+      const balRes = await fetch(`/api/v1/accounts/${accountId}/balance`, { headers, signal });
       if (signal.aborted) return;
-
       if (balRes.ok) {
         const balJson = await parseJsonFlexible<{ balance?: number }>(balRes);
         setBalanceCents(typeof balJson?.balance === "number" ? balJson.balance : null);
       } else {
         setBalanceCents(null);
       }
+
+      // 2. Try native /api/v1/ledger/movements/{year}/{month}?accountId={id}
+      const [yearStr, monthStr] = selectedMonth.split("-");
+      const year = Number(yearStr);
+      const month = Number(monthStr);
+
+      let nativeSucceeded = false;
+      if (year && month) {
+        try {
+          const nativeRes = await fetch(
+            `/api/v1/ledger/movements/${year}/${month}?accountId=${encodeURIComponent(accountId)}`,
+            { headers, signal }
+          );
+          if (nativeRes.ok) {
+            const data = await nativeRes.json();
+            if (data && Array.isArray(data.movements)) {
+              const mapped: AccountLedgerRow[] = data.movements.map((m: any, idx: number) => {
+                const isExpense = m.kind === "expense";
+                const amount = m.payload?.amount ?? 0;
+                const cents = typeof amount === "number" && Number.isFinite(amount) ? amount : 0;
+                const dateStr =
+                  m.occurredOn ||
+                  m.payload?.dueDate?.date ||
+                  m.payload?.dueDate ||
+                  m.payload?.paidAt?.date ||
+                  m.payload?.paidAt ||
+                  "";
+                const sortTime = dateStr ? new Date(dateStr).getTime() : idx;
+                return {
+                  id: `${m.kind}-${m.id || idx}`,
+                  sortTime: Number.isNaN(sortTime) ? idx : sortTime,
+                  postedDateRaw: dateStr || new Date().toISOString(),
+                  direction: isExpense ? "saida" : "entrada",
+                  kindLabel: isExpense
+                    ? m.payload?.type?.name || "Despesa"
+                    : m.payload?.type?.name || "Ingresso",
+                  description: m.payload?.description || "—",
+                  amountCents: cents,
+                  signedCents: isExpense ? -Math.abs(cents) : Math.abs(cents),
+                };
+              });
+              setRows(mapped);
+              nativeSucceeded = true;
+            }
+          }
+        } catch (nativeErr) {
+          if ((nativeErr as Error)?.name === "AbortError") return;
+        }
+      }
+
+      if (nativeSucceeded) return;
+
+      // 3. Fallback for older environments without native ledger movements
+      const [incRes, globalRes] = await Promise.all([
+        fetch("/api/v1/incomes", { headers, signal }),
+        fetch("/api/v1/expenses", { headers, signal }),
+      ]);
+
+      if (signal.aborted) return;
 
       const globalOk = globalRes.ok;
       setExpensesGlobalOk(globalOk);
@@ -95,18 +155,12 @@ export default function AccountLedgerPanel({
         expenseJsonParts.push(await globalRes.json().catch(() => null));
       }
 
-      const BATCH = 5;
-      for (let i = 0; i < monthSlots.length; i += BATCH) {
-        if (signal.aborted) return;
-        const slice = monthSlots.slice(i, i + BATCH);
-        const rangeResponses = await Promise.all(
-          slice.map(({ y, m }) =>
-            fetch(`/api/v1/expenses/date-range/${y}/${m}`, { headers, signal })
-          )
-        );
-        for (const r of rangeResponses) {
-          if (r.ok) expenseJsonParts.push(await r.json().catch(() => null));
-        }
+      if (year && month) {
+        const rangeRes = await fetch(`/api/v1/expenses/date-range/${year}/${month}`, {
+          headers,
+          signal,
+        });
+        if (rangeRes.ok) expenseJsonParts.push(await rangeRes.json().catch(() => null));
       }
 
       if (signal.aborted) return;
@@ -123,7 +177,7 @@ export default function AccountLedgerPanel({
     } finally {
       if (abortRef.current === ac) setLoading(false);
     }
-  }, [accountId]);
+  }, [accountId, selectedMonth]);
 
   useEffect(() => {
     void load();
@@ -256,19 +310,38 @@ export default function AccountLedgerPanel({
             Fechar
           </button>
         </div>
-        <p className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
-          <span className="text-gray-500 dark:text-gray-400">Saldo (servidor):</span>
-          <span
-            className={`whitespace-nowrap tabular-nums text-base font-semibold tracking-tight ${
-              saldo < 0 ? "text-error-500" : "text-gray-800 dark:text-gray-200"
-            }`}
-          >
-            {formatBrlFromCents(saldo)}
-          </span>
-          {loading && (
-            <span className="text-xs font-normal text-gray-400 dark:text-gray-500">(a sincronizar)</span>
-          )}
-        </p>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
+            <span className="text-gray-500 dark:text-gray-400">Saldo (servidor):</span>
+            <span
+              className={`whitespace-nowrap tabular-nums text-base font-semibold tracking-tight ${
+                saldo < 0 ? "text-error-500" : "text-gray-800 dark:text-gray-200"
+              }`}
+            >
+              {formatBrlFromCents(saldo)}
+            </span>
+            {loading && (
+              <span className="text-xs font-normal text-gray-400 dark:text-gray-500">(a sincronizar)</span>
+            )}
+          </p>
+          <div className="flex items-center gap-1.5">
+            <label htmlFor="ledger-month-select" className="text-xs font-medium text-gray-500 dark:text-gray-400">
+              Mês:
+            </label>
+            <select
+              id="ledger-month-select"
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs text-gray-700 shadow-sm transition hover:border-gray-400 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+            >
+              {monthOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
       <div className="w-full min-w-0 px-4 pb-4 pt-3 sm:px-6 sm:pb-5">

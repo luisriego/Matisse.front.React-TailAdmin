@@ -17,6 +17,7 @@ import {
 } from "../../utils/ofxMatchingContext";
 import { LAST_IMPORTED_STATEMENT_PERIOD_KEY } from "../../utils/defaultAccountingMonth";
 import DatePicker from "../form/date-picker";
+import { formatDateYYYYMMDDLocal } from "../../utils/moneyParsing";
 import { hasLocalBusinessSetupComplete } from "../../utils/setupApi";
 import { partitionCreditsForBundleView } from "../../utils/ofxBankYieldMemo";
 import {
@@ -1161,7 +1162,7 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
                           onChange={([selectedDate]) => {
                             if (selectedDate) {
                               updateExpenseDraft(i, {
-                                dueDate: selectedDate.toISOString().split("T")[0],
+                                dueDate: formatDateYYYYMMDDLocal(selectedDate),
                               });
                             }
                           }}

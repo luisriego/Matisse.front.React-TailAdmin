@@ -127,21 +127,55 @@ const EditResidentUnitModal: React.FC<EditResidentUnitModalProps> = ({ isOpen, o
       }
       const gasToSave = gasParsed;
 
-      const response = await fetch(`/api/v1/resident-unit/update/${unit.id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          idealFraction: Number(idealFraction),
-          notificationRecipients: recipients,
-        }),
-      });
+      const fractionNumber = Number(idealFraction);
+      if (Number.isFinite(fractionNumber) && fractionNumber >= 0) {
+        const fractionRes = await fetch(`/api/v1/resident-unit/${unit.id}/ideal-fraction`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ idealFraction: fractionNumber }),
+        });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ message: 'Falha ao atualizar a unidade residencial.' }));
-        throw new Error(errorData.message || 'Ocorreu um erro desconhecido.');
+        if (!fractionRes.ok) {
+          if (fractionRes.status === 404) {
+            // Fallback for environments with legacy consolidated route
+            const fallbackRes = await fetch(`/api/v1/resident-unit/update/${unit.id}`, {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                idealFraction: fractionNumber,
+                notificationRecipients: recipients,
+              }),
+            });
+            if (!fallbackRes.ok) {
+              const errorData = await fallbackRes.json().catch(() => ({ message: 'Falha ao atualizar a fração ideal.' }));
+              throw new Error(errorData.message || 'Ocorreu um erro desconhecido.');
+            }
+          } else {
+            const errorData = await fractionRes.json().catch(() => ({ message: 'Falha ao atualizar a fração ideal.' }));
+            throw new Error(errorData.message || 'Ocorreu um erro ao atualizar a fração ideal.');
+          }
+        }
+      }
+
+      // Append new recipients if any
+      const existingEmails = new Set((unit.notificationRecipients || []).map((r) => r.email.toLowerCase().trim()));
+      for (const rec of recipients) {
+        if (!existingEmails.has(rec.email.toLowerCase().trim())) {
+          await fetch(`/api/v1/resident-unit/${unit.id}/recipients`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ name: rec.name, email: rec.email }),
+          });
+        }
       }
 
       if (gasToSave !== null) {

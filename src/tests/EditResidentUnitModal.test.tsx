@@ -26,6 +26,12 @@ describe('EditResidentUnitModal Integration', () => {
         return HttpResponse.json({ reading: 10.25 });
       }),
       http.put('/api/v1/gas/reading', () => HttpResponse.json({}, { status: 201 })),
+      http.patch('/api/v1/resident-unit/:id/ideal-fraction', () => {
+        return HttpResponse.json(null, { status: 200 });
+      }),
+      http.patch('/api/v1/resident-unit/:id/recipients', () => {
+        return new HttpResponse('', { status: 200 });
+      }),
       http.patch('/api/v1/resident-unit/update/:id', () => {
         return HttpResponse.json({ status: 'updated' }, { status: 200 });
       }),

@@ -138,7 +138,7 @@ const Expenses: React.FC = () => {
         });
         if (!accountsResponse.ok) throw new Error('Falha ao carregar contas.');
         const accountsData = await accountsResponse.json();
-        setAccounts(accountsData.accounts);
+        setAccounts(Array.isArray(accountsData) ? accountsData : (accountsData?.accounts || []));
       } catch (err) {
         console.error("Erro ao carregar dados iniciais:", err);
       }

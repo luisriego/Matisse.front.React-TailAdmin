@@ -5,6 +5,7 @@ import SuccessAlert from '../common/alerts/SuccessAlert';
 import ErrorAlert from '../common/alerts/ErrorAlert';
 import DatePicker from '../form/date-picker';
 import { Hook } from 'flatpickr/dist/types/options';
+import { extractApiErrorMessage } from '../../utils/extractApiErrorMessage';
 
 interface ResidentUnit {
   id: string;
@@ -18,12 +19,18 @@ interface IncomeTypeOption {
   description?: string;
 }
 
+interface Account {
+  id: string;
+  name: string;
+}
+
 interface AddIncomeModalProps {
   isOpen: boolean;
   onClose: () => void;
   onIncomeAdded: () => void;
   residentUnits: ResidentUnit[];
   incomeTypes: IncomeTypeOption[];
+  accounts: Account[];
 }
 
 const AddIncomeModal: React.FC<AddIncomeModalProps> = ({
@@ -32,11 +39,13 @@ const AddIncomeModal: React.FC<AddIncomeModalProps> = ({
   onIncomeAdded,
   residentUnits,
   incomeTypes,
+  accounts,
 }) => {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [dueDate, setDueDate] = useState<Date | null>(new Date());
   const [type, setType] = useState('');
+  const [accountId, setAccountId] = useState('');
   const [residentUnitId, setResidentUnitId] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +57,7 @@ const AddIncomeModal: React.FC<AddIncomeModalProps> = ({
       setAmount('');
       setDueDate(new Date());
       setType('');
+      setAccountId('');
       setResidentUnitId('');
       setLoading(false);
       setError(null);
@@ -73,19 +83,23 @@ const AddIncomeModal: React.FC<AddIncomeModalProps> = ({
         throw new Error("Token de autenticação não encontrado.");
       }
 
-      if (!residentUnitId || !amount || !type || !dueDate || !description) {
-        throw new Error("Por favor, preencha todos os campos obrigatórios.");
+      if (!residentUnitId || !amount || !type || !dueDate || !description || !accountId) {
+        throw new Error("Por favor, preencha todos os campos obrigatórios (incluindo a conta bancária).");
       }
 
       const endpoint = '/api/v1/incomes/enter';
       const method = 'PUT';
+
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const formattedDueDate = `${dueDate.getFullYear()}-${pad(dueDate.getMonth() + 1)}-${pad(dueDate.getDate())}`;
 
       const payload = {
         id: uuidv4(),
         residentUnitId,
         amount: Math.round(parseFloat(amount) * 100),
         type,
-        dueDate: dueDate.toISOString().split('T')[0],
+        accountId,
+        dueDate: formattedDueDate,
         description,
       };
 
@@ -99,8 +113,8 @@ const AddIncomeModal: React.FC<AddIncomeModalProps> = ({
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Falha ao criar o ingresso.');
+        const errorMsg = await extractApiErrorMessage(response, 'Falha ao criar o ingresso.');
+        throw new Error(errorMsg);
       }
 
       setSuccess('Ingresso criado com sucesso!');
@@ -159,6 +173,24 @@ const AddIncomeModal: React.FC<AddIncomeModalProps> = ({
                   <select id="residentUnit" value={residentUnitId} onChange={(e) => setResidentUnitId(e.target.value)} required className="h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
                     <option value="">Selecione uma unidade</option>
                     {residentUnits.map(unit => <option key={unit.id} value={unit.id}>{unit.unit}</option>)}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label htmlFor="income-account" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Conta Bancária</label>
+                  <select
+                    id="income-account"
+                    value={accountId}
+                    onChange={(e) => setAccountId(e.target.value)}
+                    required
+                    className="h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+                  >
+                    <option value="">Selecione uma conta</option>
+                    {accounts.map((acc) => (
+                      <option key={acc.id} value={acc.id}>
+                        {acc.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
 

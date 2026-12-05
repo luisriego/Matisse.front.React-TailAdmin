@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import SuccessAlert from '../common/alerts/SuccessAlert';
 import ErrorAlert from '../common/alerts/ErrorAlert';
 import DatePicker from '../form/date-picker';
+import { formatDateYYYYMMDDLocal } from '../../utils/moneyParsing';
 
 interface AddAccountModalProps {
   isOpen: boolean;
@@ -26,7 +27,7 @@ const AddAccountModal: React.FC<AddAccountModalProps> = ({
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [initialBalance, setInitialBalance] = useState(0);
-  const [initialBalanceDate, setInitialBalanceDate] = useState(new Date().toISOString().split('T')[0]);
+  const [initialBalanceDate, setInitialBalanceDate] = useState(() => formatDateYYYYMMDDLocal(new Date()));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -36,7 +37,7 @@ const AddAccountModal: React.FC<AddAccountModalProps> = ({
       setName('');
       setDescription('');
       setInitialBalance(0);
-      setInitialBalanceDate(new Date().toISOString().split('T')[0]);
+      setInitialBalanceDate(formatDateYYYYMMDDLocal(new Date()));
       setLoading(false);
       setError(null);
       setSuccess(null);
@@ -80,17 +81,15 @@ const AddAccountModal: React.FC<AddAccountModalProps> = ({
         body: JSON.stringify(createAccountPayload),
       });
 
-      let newAccountId: string;
+      let newAccountId: string = createAccountPayload.id;
       if (createAccountResponse.ok) {
-        if (createAccountResponse.status === 204) { 
-          newAccountId = createAccountPayload.id; 
-        } else {
+        const contentType = createAccountResponse.headers.get("content-type");
+        if (contentType && contentType.includes("application/json")) {
           try {
             const newAccount = await createAccountResponse.json();
-            newAccountId = newAccount.id;
-          } catch (jsonError) {
-            console.error("Failed to parse JSON for new account creation, assuming ID from payload:", jsonError);
-            newAccountId = createAccountPayload.id; 
+            if (newAccount?.id) newAccountId = newAccount.id;
+          } catch {
+            // Empty body or non-JSON response is expected for 201/204
           }
         }
       } else {
@@ -234,7 +233,7 @@ const AddAccountModal: React.FC<AddAccountModalProps> = ({
                 defaultDate={initialBalanceDate}
                 onChange={([selectedDate]) => {
                   if (selectedDate) {
-                    setInitialBalanceDate(selectedDate.toISOString().split('T')[0]);
+                    setInitialBalanceDate(formatDateYYYYMMDDLocal(selectedDate));
                   }
                 }}
                 placeholder="Seleccionar data"

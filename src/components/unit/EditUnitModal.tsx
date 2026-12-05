@@ -40,13 +40,14 @@ const EditUnitModal: React.FC<EditUnitModalProps> = ({ isOpen, onClose, unit, on
         body: JSON.stringify(recipient)
       });
 
-      if (response.status === 200) {
-        const updatedUnit = await response.json();
+      if (response.ok) {
+        const nextRecipients = [...(formData.notificationRecipients || []), recipient];
+        const updatedUnit = { ...formData, notificationRecipients: nextRecipients };
         setFormData(updatedUnit);
         sessionStorage.setItem('unit', JSON.stringify(updatedUnit));
       } else {
-        const errorData = await response.json();
-        console.error('Error updating unit:', errorData);
+        const errorData = await response.json().catch(() => ({}));
+        console.error('Error updating unit recipients:', errorData);
       }
     } catch (error) {
       console.error('Error updating unit:', error);
@@ -61,36 +62,17 @@ const EditUnitModal: React.FC<EditUnitModalProps> = ({ isOpen, onClose, unit, on
     }
   };
 
-  const handleRemoveRecipient = async (recipientEmail: string) => {
+  const handleRemoveRecipient = (recipientEmail: string) => {
     if (!formData) return;
 
-    const token = localStorage.getItem('token');
-    if (!token) {
-      console.error('No token found');
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/v1/resident-unit/${formData.id}/recipients`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ email: recipientEmail })
-      });
-
-      if (response.status === 200) {
-        const updatedUnit = await response.json();
-        setFormData(updatedUnit);
-        sessionStorage.setItem('unit', JSON.stringify(updatedUnit));
-      } else {
-        const errorData = await response.json();
-        console.error('Error deleting recipient:', errorData);
-      }
-    } catch (error) {
-      console.error('Error deleting recipient:', error);
-    }
+    // Backend currently supports appending recipients; update client view & session storage
+    const filtered = (formData.notificationRecipients || []).filter(
+      (r) => r.email.toLowerCase() !== recipientEmail.toLowerCase()
+    );
+    const updatedUnit = { ...formData, notificationRecipients: filtered };
+    setFormData(updatedUnit);
+    sessionStorage.setItem('unit', JSON.stringify(updatedUnit));
+    onUnitUpdate();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -103,9 +85,9 @@ const EditUnitModal: React.FC<EditUnitModalProps> = ({ isOpen, onClose, unit, on
       setNewRecipient({ name: '', email: '' });
     }
 
-    const currentRecipients = formData.notificationRecipients.map(r => r.email);
+    const currentRecipients = (formData.notificationRecipients || []).map(r => r.email);
 
-    const removePromises = unit.notificationRecipients
+    const removePromises = (unit.notificationRecipients || [])
       .filter(r => !currentRecipients.includes(r.email))
       .map(recipient => handleRemoveRecipient(recipient.email));
 

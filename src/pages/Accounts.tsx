@@ -45,7 +45,7 @@ export default function Accounts() {
       }
 
       const data = await response.json();
-      const initialAccounts: Account[] = data.accounts;
+      const initialAccounts: Account[] = Array.isArray(data) ? data : (data?.accounts || []);
       setAccounts(initialAccounts);
 
       setLoadingBalances(true);

@@ -33,7 +33,7 @@ describe("SetInitialBalanceModal", () => {
   it("obliga flujo preview -> confirm con checkbox de confirmación", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
-      if (url.endsWith("/api/v1/initial-setup/preview")) {
+      if (url.endsWith("/api/v1/setup/initial-balances/preview") || url.endsWith("/api/v1/initial-setup/preview")) {
         return jsonResponse(200, {
           previewId: "preview-123",
           bankBalanceInCents: 100000,
@@ -44,7 +44,7 @@ describe("SetInitialBalanceModal", () => {
           finalBalances: [{ accountName: "Conta Principal", finalBalanceInCents: 100000 }],
         });
       }
-      if (url.endsWith("/api/v1/initial-setup/confirm")) {
+      if (url.endsWith("/api/v1/setup/initial-balances/confirm") || url.endsWith("/api/v1/initial-setup/confirm")) {
         const body = JSON.parse(String(init?.body ?? "{}"));
         expect(body).toEqual({ accountId: "acc-1", previewId: "preview-123" });
         return jsonResponse(200, {
@@ -86,7 +86,7 @@ describe("SetInitialBalanceModal", () => {
   it("invalida preview al editar valores y obliga recalcular", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
-      if (url.endsWith("/api/v1/initial-setup/preview")) {
+      if (url.endsWith("/api/v1/setup/initial-balances/preview") || url.endsWith("/api/v1/initial-setup/preview")) {
         return jsonResponse(200, {
           previewId: "preview-abc",
           bankBalanceInCents: 50000,
@@ -96,7 +96,7 @@ describe("SetInitialBalanceModal", () => {
           finalBalances: [],
         });
       }
-      if (url.endsWith("/api/v1/initial-setup/confirm")) {
+      if (url.endsWith("/api/v1/setup/initial-balances/confirm") || url.endsWith("/api/v1/initial-setup/confirm")) {
         return jsonResponse(200, {
           adjustedAmountInCents: 1000,
           adjustedAccountName: "Conta Principal",

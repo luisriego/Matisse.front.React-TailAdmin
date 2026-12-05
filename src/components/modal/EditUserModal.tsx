@@ -11,9 +11,12 @@ interface EditUserModalProps {
 
 const EditUserModal: React.FC<EditUserModalProps> = ({ isOpen, onClose, user, onUserUpdate }) => {
   const [formData, setFormData] = useState<User | null>(user);
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     setFormData(user);
+    setError(null);
   }, [user]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -28,9 +31,19 @@ const EditUserModal: React.FC<EditUserModalProps> = ({ isOpen, onClose, user, on
 
     const token = localStorage.getItem('token');
     if (!token) {
-      console.error('No token found');
+      setError('Sessão expirada. Faça login novamente.');
       return;
     }
+
+    setIsSubmitting(true);
+    setError(null);
+
+    const payload = {
+      name: formData.name?.trim() || '',
+      lastName: formData.lastName?.trim() || '',
+      gender: formData.gender?.trim() || '',
+      phoneNumber: formData.phoneNumber?.trim() || '',
+    };
 
     try {
       const response = await fetch(`/api/v1/users/${formData.id}`, {
@@ -39,12 +52,11 @@ const EditUserModal: React.FC<EditUserModalProps> = ({ isOpen, onClose, user, on
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(payload)
       });
 
       if (response.status === 204) {
-        
-        const { residentUnit, ...userData } = formData;
+        const { residentUnit, ...userData } = { ...formData, ...payload };
         sessionStorage.setItem('user', JSON.stringify(userData));
         if (residentUnit) {
           sessionStorage.setItem('unit', JSON.stringify(residentUnit));
@@ -52,11 +64,14 @@ const EditUserModal: React.FC<EditUserModalProps> = ({ isOpen, onClose, user, on
         onUserUpdate();
         onClose();
       } else {
-        const errorData = await response.json();
-        console.error('Error updating user:', errorData);
+        const errorData = await response.json().catch(() => ({ message: 'Erro ao atualizar usuário' }));
+        setError(errorData.message || 'Erro ao atualizar dados do usuário.');
       }
-    } catch (error) {
-      console.error('Error updating user:', error);
+    } catch (err) {
+      console.error('Error updating user:', err);
+      setError('Erro de conexão ao atualizar usuário.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -71,6 +86,11 @@ const EditUserModal: React.FC<EditUserModalProps> = ({ isOpen, onClose, user, on
           <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">Editar Informações Pessoais</h4>
           <p className="mb-6 text-sm text-gray-500 dark:text-gray-400 lg:mb-7">Atualize seus dados para manter seu perfil atualizado.</p>
         </div>
+        {error && (
+          <div className="mb-4 rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400">
+            {error}
+          </div>
+        )}
         <form className="flex flex-col" onSubmit={handleSubmit}>
           <div className="custom-scrollbar h-[450px] overflow-y-auto px-2 pb-3">
             <div className="mt-7">
@@ -128,8 +148,10 @@ const EditUserModal: React.FC<EditUserModalProps> = ({ isOpen, onClose, user, on
             </div>
           </div>
           <div className="flex items-center gap-3 px-2 mt-6 lg:justify-end">
-            <button type="button" onClick={onClose} className="inline-flex items-center justify-center gap-2 rounded-lg transition  px-4 py-3 text-sm bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700 dark:hover:bg-white/[0.03] dark:hover:text-gray-300 ">Fechar</button>
-            <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-lg transition  px-4 py-3 text-sm bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 ">Salvar Alterações</button>
+            <button type="button" onClick={onClose} disabled={isSubmitting} className="inline-flex items-center justify-center gap-2 rounded-lg transition  px-4 py-3 text-sm bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700 dark:hover:bg-white/[0.03] dark:hover:text-gray-300 disabled:opacity-50">Fechar</button>
+            <button type="submit" disabled={isSubmitting} className="inline-flex items-center justify-center gap-2 rounded-lg transition  px-4 py-3 text-sm bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 disabled:opacity-50">
+              {isSubmitting ? 'Salvando...' : 'Salvar Alterações'}
+            </button>
           </div>
         </form>
       </div>

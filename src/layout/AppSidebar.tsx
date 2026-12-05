@@ -14,11 +14,13 @@ import {
   UserCircleIcon,
 } from "../icons";
 import { useSidebar } from "../context/SidebarContext";
+import { isUserSyndic } from "../utils/jwtResidentialUnit";
 
 type NavItem = {
   name: string;
   icon: React.ReactNode;
   path?: string;
+  syndicOnly?: boolean;
   subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
 };
 
@@ -67,6 +69,7 @@ const navItems: NavItem[] = [
     icon: <UserCircleIcon />,
     name: "Usuários",
     path: "/usuarios",
+    syndicOnly: true,
   },
 ];
 
@@ -75,6 +78,10 @@ const othersItems: NavItem[] = [];
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const location = useLocation();
+
+  const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+  const isSyndic = isUserSyndic(token);
+  const currentNavItems = navItems.filter((item) => !item.syndicOnly || isSyndic);
 
   const [openSubmenu, setOpenSubmenu] = useState<{
     type: "main" | "others";
@@ -94,7 +101,7 @@ const AppSidebar: React.FC = () => {
   useEffect(() => {
     let submenuMatched = false;
     ["main", "others"].forEach((menuType) => {
-      const items = menuType === "main" ? navItems : othersItems;
+      const items = menuType === "main" ? currentNavItems : othersItems;
       items.forEach((nav, index) => {
         if (nav.subItems) {
           nav.subItems.forEach((subItem) => {
@@ -328,7 +335,7 @@ const AppSidebar: React.FC = () => {
                   <HorizontaLDots className="size-6" />
                 )}
               </h2>
-              {renderMenuItems(navItems, "main")}
+              {renderMenuItems(currentNavItems, "main")}
             </div>
             {othersItems.length > 0 && (
             <div className="">

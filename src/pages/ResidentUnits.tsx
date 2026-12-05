@@ -77,7 +77,7 @@ const ResidentUnits: React.FC = () => {
       key: 'notificationRecipients',
       header: 'Destinatários',
       className: 'w-auto', 
-      cell: (unit) => <span className="text-gray-500 text-theme-sm dark:text-gray-400">{unit.notificationRecipients.map(r => r.name).join(', ')}</span>,
+      cell: (unit) => <span className="text-gray-500 text-theme-sm dark:text-gray-400">{(unit.notificationRecipients || []).map(r => r.name).join(', ')}</span>,
     },
     {
         key: 'actions',

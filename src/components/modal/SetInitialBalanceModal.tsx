@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Modal } from '../ui/modal';
 import { Account } from '../../types/accountApi';
 import DatePicker from '../form/date-picker'; 
+import { formatDateYYYYMMDDLocal } from '../../utils/moneyParsing'; 
 
 interface SetInitialBalanceModalProps {
   isOpen: boolean;
@@ -112,7 +113,7 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
   useEffect(() => {
     if (isOpen) {
       setAmount(0);
-      setDate(new Date().toISOString().split('T')[0]);
+      setDate(formatDateYYYYMMDDLocal(new Date()));
       setError(null);
       setPreview(null);
       setConfirmUnderstood(false);
@@ -148,7 +149,7 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
         amountInCents: toCents(amount),
         date,
       };
-      const response = await fetch('/api/v1/initial-setup/preview', {
+      let response = await fetch('/api/v1/setup/initial-balances/preview', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -156,6 +157,16 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
         },
         body: JSON.stringify(payload)
       });
+      if (response.status === 404) {
+        response = await fetch('/api/v1/initial-setup/preview', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+      }
 
       if (response.ok) {
         const body = (await response.json()) as Record<string, unknown>;
@@ -195,7 +206,7 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
     }
 
     try {
-      const response = await fetch('/api/v1/initial-setup/confirm', {
+      let response = await fetch('/api/v1/setup/initial-balances/confirm', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -203,6 +214,16 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
         },
         body: JSON.stringify({ accountId: account.id, previewId: preview.previewId })
       });
+      if (response.status === 404) {
+        response = await fetch('/api/v1/initial-setup/confirm', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ accountId: account.id, previewId: preview.previewId })
+        });
+      }
       if (!response.ok) {
         const errorData = await response.json();
         setError(errorData.message || 'Ocorreu um erro ao confirmar o ajuste.');
@@ -262,7 +283,7 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
                     defaultDate={date}
                     onChange={([selectedDate]) => {
                       if (selectedDate) {
-                        setDate(selectedDate.toISOString().split('T')[0]);
+                        setDate(formatDateYYYYMMDDLocal(selectedDate));
                       }
                     }}
                     placeholder="Seleccionar fecha"

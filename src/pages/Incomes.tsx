@@ -208,6 +208,7 @@ const Incomes: React.FC = () => {
 
   const [residentUnits, setResidentUnits] = useState<ResidentUnit[]>([]);
   const [incomeTypes, setIncomeTypes] = useState<IncomeType[]>(() => readCachedIncomeTypes<IncomeType>());
+  const [accounts, setAccounts] = useState<{ id: string; name: string }[]>([]);
   const [rawIncomeRows, setRawIncomeRows] = useState<Record<string, unknown>[]>([]);
 
   const [loadingIncomes, setLoadingIncomes] = useState(true);
@@ -249,6 +250,19 @@ const Incomes: React.FC = () => {
           if (cached.length > 0) setIncomeTypes(cached);
         }
 
+        try {
+          const accsResponse = await fetch('/api/v1/accounts', {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (accsResponse.ok) {
+            const accsData = await accsResponse.json();
+            const list = accsData.accounts || accsData || [];
+            setAccounts(Array.isArray(list) ? list : []);
+          }
+        } catch {
+          // ignore accounts loading error
+        }
+
       } catch (err) {
         console.error("Erro ao carregar dados iniciais:", err);
       }
@@ -281,12 +295,35 @@ const Incomes: React.FC = () => {
         throw new Error("Token de autenticação não encontrado.");
       }
 
-      
-      const response = await fetch(`/api/v1/incomes`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const [yearRaw, monthRaw] = selectedPeriod.split("-");
+      const year = Number(yearRaw);
+      const month = Number(monthRaw);
+
+      let response: Response | null = null;
+      if (year && month) {
+        try {
+          const rangeResp = await fetch(`/api/v1/incomes/date-range/${year}/${month}`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+          if (rangeResp.ok) {
+            response = rangeResp;
+          } else if (rangeResp.status !== 404) {
+            response = rangeResp;
+          }
+        } catch {
+          // fall through to general endpoint
+        }
+      }
+
+      if (!response) {
+        response = await fetch(`/api/v1/incomes`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+      }
 
       if (!response.ok) {
         if (response.status === 404) {
@@ -305,7 +342,7 @@ const Incomes: React.FC = () => {
     } finally {
       setLoadingIncomes(false);
     }
-  }, []);
+  }, [selectedPeriod]);
 
   
   useEffect(() => {
@@ -568,6 +605,7 @@ const Incomes: React.FC = () => {
           onIncomeAdded={fetchIncomes}
           residentUnits={residentUnits}
           incomeTypes={incomeTypes}
+          accounts={accounts}
         />
       </div>
     </>
