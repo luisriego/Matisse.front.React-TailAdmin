@@ -170,7 +170,7 @@ const AddAccountModal: React.FC<AddAccountModalProps> = ({
       showCloseButton={showCloseButton}
       closeOnBackdropClick={closeOnBackdropClick}
       closeOnEscape={closeOnEscape}
-      widthClass="max-w-2xl"
+      width="2xl"
     >
       <form className="flex flex-col" onSubmit={handleSubmit}>
         <p className="mb-5 text-sm text-gray-500 dark:text-gray-400">

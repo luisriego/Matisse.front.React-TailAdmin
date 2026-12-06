@@ -1,11 +1,13 @@
 import type React from "react";
 import { Link } from "react-router";
+import styles from "./DropdownItem.module.scss";
 
 interface DropdownItemProps {
   tag?: "a" | "button";
   to?: string;
   onClick?: () => void;
   onItemClick?: () => void;
+  /** Legacy escape hatch: raw class string appended to the module styles. */
   baseClassName?: string;
   className?: string;
   children: React.ReactNode;
@@ -16,11 +18,11 @@ export const DropdownItem: React.FC<DropdownItemProps> = ({
   to,
   onClick,
   onItemClick,
-  baseClassName = "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900",
+  baseClassName = "",
   className = "",
   children,
 }) => {
-  const combinedClasses = `${baseClassName} ${className}`.trim();
+  const combinedClasses = `${styles.item} ${baseClassName} ${className}`.trim();
 
   const handleClick = (event: React.MouseEvent) => {
     if (tag === "button") {

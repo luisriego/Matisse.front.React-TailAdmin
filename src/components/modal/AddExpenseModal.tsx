@@ -195,7 +195,7 @@ const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Registrar Nova Despesa" widthClass="max-w-3xl">
+    <Modal isOpen={isOpen} onClose={onClose} title="Registrar Nova Despesa" width="3xl">
         <div className="mb-6 flex items-center gap-2 rounded-lg bg-gray-100 p-1.5 dark:bg-gray-800">
           <button
             type="button"

@@ -1,0 +1,142 @@
+@use "../../../styles/mixins" as *;
+
+.alert {
+  position: relative;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  padding: var(--space-4);
+}
+
+.closeButton {
+  position: absolute;
+  right: var(--space-3);
+  top: var(--space-3);
+  color: var(--color-text-secondary);
+  transition: color var(--duration-fast) var(--ease-standard);
+
+  &:hover {
+    color: var(--color-text-primary);
+  }
+
+  .dark & {
+    color: var(--color-gray-400);
+
+    &:hover {
+      color: rgb(255 255 255 / 0.9);
+    }
+  }
+}
+
+.closeIcon {
+  width: var(--space-4);
+  height: var(--space-4);
+  fill: none;
+  stroke: currentColor;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.icon {
+  margin-top: -2px;
+
+  svg {
+    fill: currentColor;
+  }
+}
+
+.title {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.message {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-text-secondary);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.link {
+  display: inline-block;
+  margin-top: var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+// --- Variants ---------------------------------------------------------------
+.success {
+  border-color: var(--color-success);
+  background-color: var(--color-success-subtle);
+
+  .dark & {
+    border-color: rgb(18 183 106 / 0.3);
+    background-color: rgb(18 183 106 / 0.15);
+  }
+}
+
+.error {
+  border-color: var(--color-error);
+  background-color: var(--color-error-subtle);
+
+  .dark & {
+    border-color: rgb(240 68 56 / 0.3);
+    background-color: rgb(240 68 56 / 0.15);
+  }
+}
+
+.warning {
+  border-color: var(--color-warning);
+  background-color: var(--color-warning-subtle);
+
+  .dark & {
+    border-color: rgb(247 144 9 / 0.3);
+    background-color: rgb(247 144 9 / 0.15);
+  }
+}
+
+.info {
+  border-color: var(--color-info);
+  background-color: var(--color-info-subtle);
+
+  .dark & {
+    border-color: rgb(11 165 236 / 0.3);
+    background-color: rgb(11 165 236 / 0.15);
+  }
+}
+
+.iconSuccess {
+  color: var(--color-success);
+}
+
+.iconError {
+  color: var(--color-error);
+}
+
+.iconWarning {
+  color: var(--color-warning);
+}
+
+.iconInfo {
+  color: var(--color-info);
+}

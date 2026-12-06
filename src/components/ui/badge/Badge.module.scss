@@ -1,0 +1,165 @@
+@use "../../../styles/mixins" as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-medium);
+}
+
+.sm {
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+}
+
+.md {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+}
+
+.iconStart {
+  margin-right: var(--space-1);
+}
+
+.iconEnd {
+  margin-left: var(--space-1);
+}
+
+// --- Light variants ---------------------------------------------------------
+.lightPrimary {
+  background-color: var(--color-brand-50);
+  color: var(--color-brand-500);
+
+  .dark & {
+    background-color: rgb(70 95 255 / 0.15);
+    color: var(--color-brand-400);
+  }
+}
+
+.lightSuccess {
+  background-color: var(--color-success-subtle);
+  color: var(--color-success-600);
+
+  .dark & {
+    background-color: rgb(18 183 106 / 0.15);
+    color: var(--color-success-500);
+  }
+}
+
+.lightError {
+  background-color: var(--color-error-subtle);
+  color: var(--color-error-600);
+
+  .dark & {
+    background-color: rgb(240 68 56 / 0.15);
+    color: var(--color-error-500);
+  }
+}
+
+.lightWarning {
+  background-color: var(--color-warning-subtle);
+  color: var(--color-warning-600);
+
+  .dark & {
+    background-color: rgb(247 144 9 / 0.15);
+    color: var(--color-orange-400);
+  }
+}
+
+.lightInfo {
+  background-color: var(--color-info-subtle);
+  color: var(--color-info);
+
+  .dark & {
+    background-color: rgb(11 165 236 / 0.15);
+    color: var(--color-info);
+  }
+}
+
+.lightLight {
+  background-color: var(--color-gray-100);
+  color: var(--color-gray-700);
+
+  .dark & {
+    background-color: rgb(255 255 255 / 0.05);
+    color: rgb(255 255 255 / 0.8);
+  }
+}
+
+.lightDark {
+  background-color: var(--color-gray-500);
+  color: #ffffff;
+
+  .dark & {
+    background-color: rgb(255 255 255 / 0.05);
+    color: #ffffff;
+  }
+}
+
+// --- Solid variants -----------------------------------------------------------
+.solidPrimary {
+  background-color: var(--color-brand-500);
+  color: #ffffff;
+
+  .dark & {
+    color: #ffffff;
+  }
+}
+
+.solidSuccess {
+  background-color: var(--color-success-500);
+  color: #ffffff;
+
+  .dark & {
+    color: #ffffff;
+  }
+}
+
+.solidError {
+  background-color: var(--color-error-500);
+  color: #ffffff;
+
+  .dark & {
+    color: #ffffff;
+  }
+}
+
+.solidWarning {
+  background-color: var(--color-warning-500);
+  color: #ffffff;
+
+  .dark & {
+    color: #ffffff;
+  }
+}
+
+.solidInfo {
+  background-color: var(--color-info);
+  color: #ffffff;
+
+  .dark & {
+    color: #ffffff;
+  }
+}
+
+.solidLight {
+  background-color: var(--color-gray-400);
+  color: #ffffff;
+
+  .dark & {
+    background-color: rgb(255 255 255 / 0.05);
+    color: rgb(255 255 255 / 0.8);
+  }
+}
+
+.solidDark {
+  background-color: var(--color-gray-700);
+  color: #ffffff;
+
+  .dark & {
+    color: #ffffff;
+  }
+}

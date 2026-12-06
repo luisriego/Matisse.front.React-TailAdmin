@@ -1,19 +1,33 @@
 import { useRef, useEffect } from "react";
+import styles from "./Modal.module.scss";
+
+export type ModalWidth = "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl";
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Legacy escape hatch: raw class string appended to the module styles. */
   className?: string;
   title?: string;
   children: React.ReactNode;
   showCloseButton?: boolean;
   isFullscreen?: boolean;
-  widthClass?: string;
+  width?: ModalWidth;
   /** Se false, clique fora do painel não chama onClose (fluxos que exigem ação explícita). */
   closeOnBackdropClick?: boolean;
   /** Se false, tecla Escape não chama onClose. */
   closeOnEscape?: boolean;
 }
+
+const widthClass: Record<ModalWidth, string> = {
+  md: styles.widthMd,
+  lg: styles.widthLg,
+  xl: styles.widthXl,
+  "2xl": styles.width2xl,
+  "3xl": styles.width3xl,
+  "4xl": styles.width4xl,
+  "5xl": styles.width5xl,
+};
 
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
@@ -23,7 +37,7 @@ export const Modal: React.FC<ModalProps> = ({
   className,
   showCloseButton = true,
   isFullscreen = false,
-  widthClass = "max-w-lg",
+  width = "lg",
   closeOnBackdropClick = true,
   closeOnEscape = true,
 }) => {
@@ -59,29 +73,26 @@ export const Modal: React.FC<ModalProps> = ({
 
   if (!isOpen) return null;
 
-  const contentClasses = isFullscreen
-    ? "w-full h-full"
-    : `relative flex w-full flex-col ${widthClass} max-h-[calc(100vh-4rem)] overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-gray-200/60 dark:bg-gray-900 dark:ring-gray-700/60`;
+  const panelClasses = isFullscreen
+    ? `${styles.panel} ${styles.fullscreen}`
+    : `${styles.panel} ${widthClass[width]}`;
 
   return (
-    <div className="fixed inset-0 z-99999 overflow-y-auto px-4 py-6 sm:px-6 sm:py-8">
+    <div className={styles.overlay}>
       {!isFullscreen && (
         <div
-          className="fixed inset-0 h-full w-full bg-gray-400/50 backdrop-blur-[32px]"
+          className={styles.backdrop}
           onClick={closeOnBackdropClick ? onClose : undefined}
           aria-hidden="true"
         ></div>
       )}
       <div
         ref={modalRef}
-        className={`${contentClasses} ${isFullscreen ? "" : "mx-auto my-4 sm:my-6"} ${className}`}
+        className={`${panelClasses} ${className ?? ""}`.trim()}
         onClick={(e) => e.stopPropagation()}
       >
         {showCloseButton && (
-          <button
-            onClick={onClose}
-            className="absolute right-3 top-3 z-999 flex h-9.5 w-9.5 items-center justify-center rounded-full bg-gray-100 text-gray-400 transition-colors hover:bg-gray-200 hover:text-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white sm:right-6 sm:top-6 sm:h-11 sm:w-11"
-          >
+          <button onClick={onClose} className={styles.closeButton}>
             <svg
               width="24"
               height="24"
@@ -99,13 +110,11 @@ export const Modal: React.FC<ModalProps> = ({
           </button>
         )}
         {title && (
-          <div className="shrink-0 border-b border-gray-200 px-5 py-4 dark:border-gray-800 lg:px-10 lg:py-6">
-            <h4 className="text-lg font-medium text-gray-800 dark:text-white/90">
-              {title}
-            </h4>
+          <div className={styles.header}>
+            <h4 className={styles.title}>{title}</h4>
           </div>
         )}
-        <div className="custom-scrollbar overflow-y-auto p-5 lg:p-10">{children}</div>
+        <div className={styles.body}>{children}</div>
       </div>
     </div>
   );

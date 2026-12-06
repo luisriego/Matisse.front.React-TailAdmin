@@ -66,7 +66,7 @@ const AddGasConsumptionModal: React.FC<AddGasConsumptionModalProps> = ({ isOpen,
   const missingPrev = previousReading === null;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={`Consumo de Gás - Apto. ${gasReading.unit}`} widthClass="max-w-xl">
+    <Modal isOpen={isOpen} onClose={onClose} title={`Consumo de Gás - Apto. ${gasReading.unit}`} width="xl">
       <div className="p-4 space-y-4">
         <div className="flex justify-between items-center">
           <span className="text-sm font-medium text-gray-700 dark:text-gray-400">Anterior:</span>

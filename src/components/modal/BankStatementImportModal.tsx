@@ -876,10 +876,10 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
     step === "review"
       ? "Confirmar movimentos do extrato OFX"
       : "Importar extrato bancário";
-  const widthClass = step === "review" ? "max-w-5xl" : "max-w-lg";
+  const modalWidth = step === "review" ? "5xl" : "lg";
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={modalTitle} widthClass={widthClass}>
+    <Modal isOpen={isOpen} onClose={onClose} title={modalTitle} width={modalWidth}>
       {step === "upload" && (
         <form onSubmit={handleIngest} className="space-y-4">
           <p className="text-sm text-gray-600 dark:text-gray-400">

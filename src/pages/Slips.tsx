@@ -1766,7 +1766,7 @@ const Slips: React.FC = () => {
         isOpen={isBaselineGasModalOpen}
         onClose={handleDismissBaselineGasModal}
         title="Contadores iniciais de gás"
-        widthClass="max-w-lg"
+        width="lg"
         showCloseButton={false}
         closeOnBackdropClick={false}
         closeOnEscape={false}
@@ -1874,7 +1874,7 @@ const Slips: React.FC = () => {
         isOpen={isGasPriceModalOpen}
         onClose={() => setIsGasPriceModalOpen(false)}
         title="Definir preço do gás"
-        widthClass="max-w-md"
+        width="md"
         showCloseButton={false}
         closeOnBackdropClick={false}
         closeOnEscape={false}
@@ -1939,7 +1939,7 @@ const Slips: React.FC = () => {
         isOpen={isExplainModalOpen}
         onClose={() => setIsExplainModalOpen(false)}
         title="Validação de geração (sem persistir)"
-        widthClass="max-w-4xl"
+        width="4xl"
       >
         <div className="space-y-4">
           <p className="text-sm text-gray-600 dark:text-gray-300">

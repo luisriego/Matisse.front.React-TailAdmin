@@ -1,15 +1,20 @@
 import { ReactNode } from "react";
+import styles from "./Button.module.scss";
 
 interface ButtonProps {
-  children: ReactNode; 
-  size?: "sm" | "md"; 
-  variant?: "primary" | "outline"; 
-  startIcon?: ReactNode; 
-  endIcon?: ReactNode; 
-  onClick?: () => void; 
-  disabled?: boolean; 
-  className?: string; 
+  children: ReactNode;
+  size?: "sm" | "md";
+  variant?: "primary" | "outline";
+  startIcon?: ReactNode;
+  endIcon?: ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  /** Legacy escape hatch: raw class string appended to the module styles. */
+  className?: string;
 }
+
+const sizeClass = { sm: styles.sm, md: styles.md };
+const variantClass = { primary: styles.primary, outline: styles.outline };
 
 const Button: React.FC<ButtonProps> = ({
   children,
@@ -21,33 +26,15 @@ const Button: React.FC<ButtonProps> = ({
   className = "",
   disabled = false,
 }) => {
-  
-  const sizeClasses = {
-    sm: "px-4 py-3 text-sm",
-    md: "px-5 py-3.5 text-sm",
-  };
-
-  
-  const variantClasses = {
-    primary:
-      "bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300",
-    outline:
-      "bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700 dark:hover:bg-white/[0.03] dark:hover:text-gray-300",
-  };
-
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-lg transition ${className} ${
-        sizeClasses[size]
-      } ${variantClasses[variant]} ${
-        disabled ? "cursor-not-allowed opacity-50" : ""
-      }`}
+      className={`${styles.button} ${sizeClass[size]} ${variantClass[variant]} ${className}`.trim()}
       onClick={onClick}
       disabled={disabled}
     >
-      {startIcon && <span className="flex items-center">{startIcon}</span>}
+      {startIcon && <span className={styles.icon}>{startIcon}</span>}
       {children}
-      {endIcon && <span className="flex items-center">{endIcon}</span>}
+      {endIcon && <span className={styles.icon}>{endIcon}</span>}
     </button>
   );
 };

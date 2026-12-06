@@ -1,10 +1,12 @@
 import type React from "react";
 import { useEffect, useRef } from "react";
+import styles from "./Dropdown.module.scss";
 
 interface DropdownProps {
   isOpen: boolean;
   onClose: () => void;
   children: React.ReactNode;
+  /** Legacy escape hatch: raw class string appended to the module styles. */
   className?: string;
 }
 
@@ -36,10 +38,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div
-      ref={dropdownRef}
-      className={`absolute z-40  right-0 mt-2  rounded-xl border border-gray-200 bg-white  shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark ${className}`}
-    >
+    <div ref={dropdownRef} className={`${styles.dropdown} ${className}`.trim()}>
       {children}
     </div>
   );

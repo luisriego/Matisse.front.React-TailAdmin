@@ -523,7 +523,7 @@ const MonthlyExpensesTable: React.FC<MonthlyExpensesTableProps> = ({
                 isOpen={isCorrectionModalOpen}
                 onClose={closeCorrectionModal}
                 title="Corrigir gasto (com compensação)"
-                widthClass="max-w-2xl"
+                width="2xl"
             >
                 <div className="space-y-4">
                     <p className="text-sm text-gray-600 dark:text-gray-300">

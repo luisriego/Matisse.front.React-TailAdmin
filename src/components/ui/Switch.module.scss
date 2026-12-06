@@ -1,0 +1,86 @@
+@use "../../styles/mixins" as *;
+
+.wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+
+  &.disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.switch {
+  position: relative;
+  border-radius: var(--radius-full);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-brand-500);
+  }
+}
+
+.track {
+  display: block;
+  height: var(--space-5);
+  width: 36px;
+  border-radius: var(--radius-full);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.thumb {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  height: var(--space-4);
+  width: var(--space-4);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-card);
+  background-color: #ffffff;
+  transition: transform var(--duration-fast) var(--ease-standard);
+  transform: translateX(0);
+}
+
+.checked {
+  .track {
+    background-color: var(--color-brand-500);
+  }
+
+  .thumb {
+    transform: translateX(var(--space-4));
+  }
+}
+
+.disabledTrack {
+  .track {
+    background-color: var(--color-gray-100);
+    pointer-events: none;
+  }
+}
+
+.dark .disabledTrack {
+  .track {
+    background-color: var(--color-gray-800);
+  }
+}
+
+.uncheckedTrack {
+  background-color: var(--color-gray-300);
+
+  .dark & {
+    background-color: var(--color-gray-600);
+  }
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
