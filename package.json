@@ -20,6 +20,7 @@
     "@fullcalendar/timegrid": "^6.1.15",
     "@react-jvectormap/core": "^1.0.4",
     "@react-jvectormap/world": "^1.1.2",
+    "@tanstack/react-query": "^5.108.6",
     "@types/uuid": "^10.0.0",
     "apexcharts": "^4.7.0",
     "clsx": "^2.1.1",

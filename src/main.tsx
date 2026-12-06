@@ -1,5 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./queryClient";
 import { clearSetupUnitBypass } from "./utils/jwtResidentialUnit";
 import {
   clearLocalBusinessSetupComplete,
@@ -43,10 +45,12 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ThemeProvider>
-      <AppWrapper>
-        <App />
-      </AppWrapper>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <AppWrapper>
+          <App />
+        </AppWrapper>
+      </ThemeProvider>
+    </QueryClientProvider>
   </StrictMode>,
 );
