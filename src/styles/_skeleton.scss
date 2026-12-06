@@ -1,0 +1,23 @@
+// Loading placeholder shared by dashboard widgets.
+// Component modules @use this partial and include skeleton($height); the
+// keyframes live in the same module as the animation reference so CSS
+// Modules scopes and rewrites both consistently.
+
+@mixin skeleton($height) {
+  height: $height;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-muted);
+  animation: skeleton-pulse 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}

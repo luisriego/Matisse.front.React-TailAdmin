@@ -6,6 +6,7 @@ import PendingSlipsTable from "../../components/dashboard/PendingSlipsTable";
 import PendingRecurringTable from "../../components/dashboard/PendingRecurringTable";
 import AccountBalancesList from "../../components/dashboard/AccountBalancesList";
 import { useDashboardData } from "../../hooks/useDashboardData";
+import styles from "./Home.module.scss";
 
 export default function Home() {
   const { accounts, expenses, slips, recurring, monthlyHistory, loading, error } =
@@ -18,12 +19,8 @@ export default function Home() {
         description="Visão geral operacional do condomínio"
       />
 
-      <div className="space-y-6">
-        {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
-            {error}
-          </div>
-        )}
+      <div className={styles.stack}>
+        {error && <div className={styles.error}>{error}</div>}
 
         <KpiCards
           accounts={accounts}
@@ -32,15 +29,15 @@ export default function Home() {
           loading={loading}
         />
 
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <div className={styles.grid}>
           <RevenueExpenseChart data={monthlyHistory} loading={loading} />
           <GasConsumptionChart />
         </div>
 
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <div className={styles.grid}>
           <PendingSlipsTable slips={slips} loading={loading} />
           <PendingRecurringTable recurring={recurring} loading={loading} />
-          <div className="xl:col-span-2">
+          <div className={styles.full}>
             <AccountBalancesList accounts={accounts} loading={loading} />
           </div>
         </div>

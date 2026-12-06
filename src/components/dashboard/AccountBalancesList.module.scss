@@ -1,0 +1,76 @@
+@use "widget" as *;
+@use "../../styles/mixins" as *;
+@use "../../styles/skeleton" as *;
+
+.panel {
+  @include widget-panel;
+}
+
+.header {
+  @include widget-header;
+}
+
+.title {
+  @include widget-title;
+}
+
+.link {
+  @include widget-link;
+}
+
+.empty {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-text-secondary);
+}
+
+.list {
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.name {
+  @include truncate;
+
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.amount {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.amount--positive {
+  color: var(--color-success-text);
+}
+
+.amount--negative {
+  color: var(--color-error-text);
+}
+
+.skeleton {
+  @include skeleton(260px);
+}

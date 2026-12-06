@@ -1,0 +1,26 @@
+@use "widget" as *;
+@use "../../styles/mixins" as *;
+@use "../../styles/skeleton" as *;
+
+.panel {
+  @include widget-panel;
+}
+
+.title {
+  @include widget-title;
+
+  margin-bottom: var(--space-4);
+}
+
+.emptyState {
+  @include panel;
+  @include widget-empty(320px);
+
+  p {
+    margin: 0;
+  }
+}
+
+.skeleton {
+  @include skeleton(320px);
+}

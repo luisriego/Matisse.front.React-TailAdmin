@@ -1,0 +1,94 @@
+// Shared building blocks for dashboard widgets.
+// Each widget module @use this partial and includes only the mixins it
+// needs, so the emitted CSS stays scoped to the component module.
+
+@use "../../styles/mixins" as *;
+
+/// Standard widget panel (card container with padding).
+@mixin widget-panel {
+  @include panel;
+  padding: var(--space-5);
+}
+
+/// Header row: title on the left, optional action on the right.
+@mixin widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+/// Widget heading text.
+@mixin widget-title {
+  font-size: var(--font-size-base);
+  line-height: var(--font-size-base--line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+/// Text button that navigates to the full page.
+@mixin widget-link {
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-brand-text);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/// Centered empty-state message.
+@mixin widget-empty($height: 128px) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: $height;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-text-secondary);
+}
+
+/// Base styles for the small dashboard data tables.
+@mixin widget-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-bottom: var(--space-2);
+    background-color: var(--color-surface);
+    font-size: var(--font-size-xs);
+    line-height: var(--font-size-xs--line);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--color-text-secondary);
+  }
+
+  td {
+    padding-block: var(--space-2);
+    color: var(--color-text-secondary);
+  }
+
+  tbody tr + tr td {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+/// Scrollable region with a capped height.
+@mixin widget-scroll($max-height) {
+  max-height: $max-height;
+  overflow-y: auto;
+}

@@ -1,0 +1,56 @@
+@use "widget" as *;
+@use "../../styles/skeleton" as *;
+
+.panel {
+  @include widget-panel;
+}
+
+.header {
+  @include widget-header;
+}
+
+.title {
+  @include widget-title;
+}
+
+.link {
+  @include widget-link;
+}
+
+.empty {
+  @include widget-empty;
+}
+
+.scroll {
+  @include widget-scroll(240px);
+}
+
+.table {
+  @include widget-table;
+
+  th.right,
+  td.right {
+    text-align: right;
+  }
+
+  td.strong {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+  }
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-error-subtle);
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-error-text);
+}
+
+.skeleton {
+  @include skeleton(260px);
+}

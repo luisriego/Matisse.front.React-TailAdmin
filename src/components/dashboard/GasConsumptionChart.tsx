@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Chart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
+import styles from "./GasConsumptionChart.module.scss";
 
 interface GasRow {
   unit: string;
@@ -76,15 +77,13 @@ export default function GasConsumptionChart() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="h-[320px] animate-pulse rounded-2xl border border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-white/[0.03]" />
-    );
+    return <div className={styles.skeleton} />;
   }
 
   if (rows.length === 0) {
     return (
-      <div className="flex h-[320px] items-center justify-center rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-        <p className="text-sm text-gray-500 dark:text-gray-400">Sem dados de gás disponíveis</p>
+      <div className={styles.emptyState}>
+        <p>Sem dados de gás disponíveis</p>
       </div>
     );
   }
@@ -126,8 +125,8 @@ export default function GasConsumptionChart() {
   };
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
-      <h3 className="mb-4 text-base font-semibold text-gray-800 dark:text-white/90">
+    <div className={styles.panel}>
+      <h3 className={styles.title}>
         Consumo de gás por unidade (mês atual)
       </h3>
       <Chart options={options} series={[{ name: "Consumo", data }]} type="bar" height={Math.max(200, rows.length * 50)} />

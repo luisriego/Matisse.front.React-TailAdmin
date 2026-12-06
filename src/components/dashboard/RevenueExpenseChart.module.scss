@@ -1,0 +1,16 @@
+@use "widget" as *;
+@use "../../styles/skeleton" as *;
+
+.panel {
+  @include widget-panel;
+}
+
+.title {
+  @include widget-title;
+
+  margin-bottom: var(--space-4);
+}
+
+.skeleton {
+  @include skeleton(320px);
+}

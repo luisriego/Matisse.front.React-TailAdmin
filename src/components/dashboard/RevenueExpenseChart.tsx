@@ -1,6 +1,7 @@
 import Chart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import { MonthlySnapshot } from "../../hooks/useDashboardData";
+import styles from "./RevenueExpenseChart.module.scss";
 
 interface Props {
   data: MonthlySnapshot[];
@@ -9,9 +10,7 @@ interface Props {
 
 export default function RevenueExpenseChart({ data, loading }: Props) {
   if (loading) {
-    return (
-      <div className="h-[320px] animate-pulse rounded-2xl border border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-white/[0.03]" />
-    );
+    return <div className={styles.skeleton} />;
   }
 
   const categories = data.map((d) => d.label);
@@ -54,8 +53,8 @@ export default function RevenueExpenseChart({ data, loading }: Props) {
   ];
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
-      <h3 className="mb-4 text-base font-semibold text-gray-800 dark:text-white/90">
+    <div className={styles.panel}>
+      <h3 className={styles.title}>
         Despesas vs Ingressos (últimos 6 meses)
       </h3>
       <Chart options={options} series={series} type="bar" height={280} />

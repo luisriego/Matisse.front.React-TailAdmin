@@ -1,0 +1,50 @@
+@use "widget" as *;
+@use "../../styles/mixins" as *;
+@use "../../styles/skeleton" as *;
+
+.panel {
+  @include widget-panel;
+}
+
+.header {
+  @include widget-header;
+}
+
+.title {
+  @include widget-title;
+}
+
+.link {
+  @include widget-link;
+}
+
+.empty {
+  @include widget-empty;
+}
+
+.scroll {
+  @include widget-scroll(240px);
+}
+
+.table {
+  @include widget-table;
+
+  th.right,
+  td.right {
+    text-align: right;
+  }
+
+  td.strong {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+  }
+
+  td.description {
+    max-width: 180px;
+    @include truncate;
+  }
+}
+
+.skeleton {
+  @include skeleton(260px);
+}
