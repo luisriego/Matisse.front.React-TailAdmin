@@ -1,0 +1,409 @@
+@use "../styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.status {
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-500);
+}
+
+.srOnly {
+  @include visually-hidden;
+}
+
+// --- Summary banner ---------------------------------------------------------
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-brand-200);
+  background: var(--color-brand-50);
+  padding: var(--space-4) var(--space-5);
+
+  .dark & {
+    border-color: rgb(37 45 174 / 0.6); // brand-800/60
+    background: rgb(38 46 137 / 0.2); // brand-900/20
+  }
+
+  @include respond("sm") {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.summaryLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.summaryHint {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-600);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.summaryValue {
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-brand-700);
+
+  .dark & {
+    color: var(--color-brand-300);
+  }
+
+  @include respond("sm") {
+    text-align: right;
+  }
+}
+
+.negative {
+  color: var(--color-error-500);
+}
+
+// --- Table ------------------------------------------------------------------
+
+.tableCard {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-gray-200);
+  background: var(--color-white);
+
+  .dark & {
+    border-color: rgb(255 255 255 / 0.05);
+    background: rgb(255 255 255 / 0.03);
+  }
+}
+
+.tableScroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+// table-auto evita colspan + painel interior colapsarem a zero com table-fixed
+.table {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+}
+
+.headerRow {
+  border-bottom: 1px solid var(--color-gray-100);
+
+  .dark & {
+    border-color: rgb(255 255 255 / 0.05);
+  }
+}
+
+.body {
+  > tr + tr {
+    border-top: 1px solid var(--color-gray-100);
+
+    .dark & {
+      border-color: rgb(255 255 255 / 0.05);
+    }
+  }
+}
+
+.headerCell {
+  min-width: 0;
+  padding: var(--space-3) var(--space-5);
+  font-weight: 500;
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+
+  @include respond("sm") {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+.headerCellRight {
+  text-align: right;
+}
+
+.headerCellCenter {
+  text-align: center;
+}
+
+.expandHeaderCell {
+  width: var(--space-12);
+  padding: var(--space-3);
+
+  @include respond("sm") {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+.colName {
+  width: 22%;
+}
+
+.colDescription {
+  width: 34%;
+}
+
+.colBalance {
+  width: 16%;
+}
+
+.colStatus {
+  width: 14%;
+}
+
+.colActions {
+  width: 14%;
+}
+
+.cell {
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+
+  @include respond("sm") {
+    padding: var(--space-4) var(--space-6);
+  }
+}
+
+.cellRight {
+  text-align: right;
+}
+
+.cellCenter {
+  text-align: center;
+}
+
+.expandCell {
+  padding: var(--space-3);
+
+  @include respond("sm") {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+.expandButton {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-gray-500);
+  transition: color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+
+  &:hover {
+    background: var(--color-gray-100);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  .dark & {
+    color: var(--color-gray-400);
+
+    &:hover {
+      background: rgb(255 255 255 / 0.06);
+    }
+  }
+}
+
+.expandIcon {
+  width: var(--space-5);
+  height: var(--space-5);
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.expandIconOpen {
+  transform: rotate(0deg);
+}
+
+.accountName {
+  display: block;
+  @include truncate;
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.accountDescription {
+  @include truncate;
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.balance {
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.balanceNegative {
+  color: var(--color-error-500);
+}
+
+.actionButtons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.actionButton {
+  color: var(--color-gray-500);
+  transition: color var(--duration-fast) var(--ease-standard);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+
+  svg {
+    width: var(--space-5);
+    height: var(--space-5);
+  }
+}
+
+.actionDelete:hover {
+  color: var(--color-error-500);
+}
+
+.actionEdit:hover {
+  color: var(--color-gray-800);
+
+  .dark &:hover {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.actionBalance:hover {
+  color: var(--color-brand-500);
+
+  .dark &:hover {
+    color: var(--color-brand-400);
+  }
+}
+
+// --- Ledger expand row ------------------------------------------------------
+
+.ledgerRow {
+  background: rgb(249 250 251 / 0.4); // gray-50/40
+
+  .dark & {
+    background: rgb(255 255 255 / 0.02);
+  }
+}
+
+.ledgerCell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-width: 100%;
+  overflow: visible;
+  padding: 0;
+  vertical-align: top;
+}
+
+.ledgerScroll {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 100%;
+  overflow-x: auto;
+}
+
+// --- Total row --------------------------------------------------------------
+
+.totalRow {
+  border-top: 2px solid var(--color-gray-200);
+  background: rgb(249 250 251 / 0.8); // gray-50/80
+
+  .dark & {
+    border-top-color: var(--color-gray-700);
+    background: rgb(255 255 255 / 0.04);
+  }
+}
+
+.totalLabel {
+  padding: var(--space-4) var(--space-5);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  @include respond("sm") {
+    padding: var(--space-4) var(--space-6);
+  }
+}
+
+.totalValue {
+  padding: var(--space-4) var(--space-5);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-sm);
+  color: var(--color-brand-700);
+
+  .dark & {
+    color: var(--color-brand-300);
+  }
+
+  @include respond("sm") {
+    padding: var(--space-4) var(--space-6);
+  }
+}
+
+.totalSpacer {
+  padding: var(--space-4) var(--space-5);
+
+  @include respond("sm") {
+    padding: var(--space-4) var(--space-6);
+  }
+}
