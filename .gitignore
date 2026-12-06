@@ -114,3 +114,5 @@ htmlcov/
 *.tar.xz
 *.tar.zst
 ```
+# Local npm cache (sandbox workaround)
+.npm-cache/
