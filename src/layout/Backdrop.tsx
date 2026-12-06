@@ -1,4 +1,5 @@
 import { useSidebar } from "../context/SidebarContext";
+import styles from "./Backdrop.module.scss";
 
 const Backdrop: React.FC = () => {
   const { isMobileOpen, toggleMobileSidebar } = useSidebar();
@@ -7,8 +8,9 @@ const Backdrop: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-gray-900/50 lg:hidden"
+      className={styles.backdrop}
       onClick={toggleMobileSidebar}
+      aria-hidden="true"
     />
   );
 };

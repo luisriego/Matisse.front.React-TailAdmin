@@ -1,0 +1,38 @@
+@use "../styles/mixins" as *;
+
+.shell {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  transition: margin-left var(--duration-base) var(--ease-standard);
+}
+
+@media (min-width: 1024px) {
+  .mainExpanded {
+    margin-left: var(--sidebar-width-expanded);
+  }
+
+  .mainCollapsed {
+    margin-left: var(--sidebar-width-collapsed);
+  }
+}
+
+// Mobile drawer open: the sidebar overlays, content stays full width.
+.mainMobileOpen {
+  margin-left: 0;
+}
+
+.content {
+  margin-inline: auto;
+  max-width: var(--content-max-width);
+  padding: var(--space-4);
+
+  @include respond("md") {
+    padding: var(--space-6);
+  }
+}
