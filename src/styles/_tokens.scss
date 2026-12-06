@@ -1,0 +1,117 @@
+// Design tokens — single source of truth for the Matisse visual system.
+// Color scales (brand/gray/success/error/warning) are emitted by Tailwind v4
+// `@theme` in src/index.css until Phase 4 removes it; this file defines the
+// semantic layer plus the scales Tailwind does not expose as variables.
+
+:root {
+  color-scheme: light;
+
+  // --- Brand (consolidated TailAdmin blue) ---------------------------------
+  --color-brand-50: #ecf3ff;
+  --color-brand-100: #dde9ff;
+  --color-brand-200: #c2d6ff;
+  --color-brand-300: #9cb9ff;
+  --color-brand-400: #7592ff;
+  --color-brand-500: #465fff;
+  --color-brand-600: #3641f5;
+  --color-brand-700: #2a31d8;
+
+  // --- Semantic surfaces & text (theme-switchable) --------------------------
+  --color-page-bg: #f9fafb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f9fafb;
+  --color-surface-hover: #f2f4f7;
+  --color-brand-subtle: #ecf3ff;
+  --color-brand-subtle-hover: #dde9ff;
+
+  --color-border: #e4e7ec;
+  --color-border-strong: #d0d5dd;
+
+  --color-text-primary: #101828;
+  --color-text-secondary: #667085;
+  --color-text-tertiary: #98a2b3;
+  --color-text-inverse: #ffffff;
+
+  // --- Status ----------------------------------------------------------------
+  --color-success: #12b76a;
+  --color-success-subtle: #ecfdf3;
+  --color-success-text: #027a48;
+  --color-error: #f04438;
+  --color-error-subtle: #fef3f2;
+  --color-error-text: #b42318;
+  --color-warning: #f79009;
+  --color-warning-subtle: #fffaeb;
+  --color-warning-text: #b54708;
+  --color-info: #0ba5ec;
+  --color-info-subtle: #e0f2fe;
+  --color-info-text: #026aa2;
+
+  // --- Typography --------------------------------------------------------------
+  --font-sans: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --font-size-xs: 12px;
+  --font-size-xs--line: 18px;
+  --font-size-sm: 14px;
+  --font-size-sm--line: 20px;
+  --font-size-base: 16px;
+  --font-size-base--line: 24px;
+  --font-size-lg: 18px;
+  --font-size-lg--line: 28px;
+  --font-size-xl: 20px;
+  --font-size-xl--line: 30px;
+  --font-size-2xl: 24px;
+  --font-size-2xl--line: 32px;
+  --font-size-3xl: 30px;
+  --font-size-3xl--line: 38px;
+
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  // --- Spacing (4px base grid) -------------------------------------------------
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  // --- Radius --------------------------------------------------------------------
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  // --- Shadows ---------------------------------------------------------------------
+  --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
+  --shadow-card: 0 1px 3px 0 rgb(16 24 40 / 0.1), 0 1px 2px 0 rgb(16 24 40 / 0.06);
+  --shadow-md: 0 4px 8px -2px rgb(16 24 40 / 0.1), 0 2px 4px -2px rgb(16 24 40 / 0.06);
+  --shadow-lg: 0 12px 16px -4px rgb(16 24 40 / 0.08), 0 4px 6px -2px rgb(16 24 40 / 0.03);
+  --shadow-focus: 0 0 0 4px rgb(70 95 255 / 0.12);
+
+  // --- Motion -----------------------------------------------------------------------
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  // --- Elevation (semantic z-index) ----------------------------------------------------
+  --z-header: 100;
+  --z-backdrop: 200;
+  --z-sidebar: 300;
+  --z-dropdown: 400;
+  --z-modal: 500;
+  --z-toast: 600;
+
+  // --- Layout metrics ----------------------------------------------------------------------
+  --sidebar-width-expanded: 290px;
+  --sidebar-width-collapsed: 90px;
+  --header-height: 64px;
+  --content-max-width: 1536px;
+}

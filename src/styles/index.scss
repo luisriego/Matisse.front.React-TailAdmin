@@ -1,0 +1,6 @@
+// Style entry point. Imported from src/main.tsx after src/index.css
+// (Tailwind) so tokens and base styles win the cascade during coexistence.
+
+@use "tokens";
+@use "base";
+@use "themes";

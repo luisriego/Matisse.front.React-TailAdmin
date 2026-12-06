@@ -1,0 +1,34 @@
+// Dark theme: overrides the semantic token layer only.
+// Components never hardcode colors; they consume tokens, so this file is the
+// single place where the dark palette is defined.
+
+.dark {
+  color-scheme: dark;
+
+  --color-page-bg: #0c111d;
+  --color-surface: #1a2231;
+  --color-surface-muted: #101828;
+  --color-surface-hover: #262d3c;
+  --color-brand-subtle: rgb(70 95 255 / 0.12);
+  --color-brand-subtle-hover: rgb(70 95 255 / 0.2);
+
+  --color-border: #344054;
+  --color-border-strong: #475467;
+
+  --color-text-primary: #e4e7ec;
+  --color-text-secondary: #98a2b3;
+  --color-text-tertiary: #667085;
+
+  --color-success-subtle: rgb(18 183 106 / 0.14);
+  --color-success-text: #6ce9a6;
+  --color-error-subtle: rgb(240 68 56 / 0.14);
+  --color-error-text: #fda29b;
+  --color-warning-subtle: rgb(247 144 9 / 0.14);
+  --color-warning-text: #fec84b;
+  --color-info-subtle: rgb(11 165 236 / 0.14);
+  --color-info-text: #7cd4fd;
+
+  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px 0 rgb(0 0 0 / 0.2);
+  --shadow-md: 0 4px 8px -2px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.2);
+  --shadow-lg: 0 12px 16px -4px rgb(0 0 0 / 0.5), 0 4px 6px -2px rgb(0 0 0 / 0.3);
+}

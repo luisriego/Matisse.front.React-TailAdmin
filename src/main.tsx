@@ -8,6 +8,7 @@ import {
   tryHandle403SetupRequired,
 } from "./utils/setupApi";
 import "./index.css";
+import "./styles/index.scss";
 import "swiper/swiper-bundle.css";
 import "flatpickr/dist/flatpickr.css";
 import App from "./App.tsx";
