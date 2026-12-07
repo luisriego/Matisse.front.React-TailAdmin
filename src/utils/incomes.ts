@@ -1,6 +1,5 @@
-import { parseLedgerSourceList } from "./buildAccountLedger";
+import { pickString } from "./apiRows";
 import { isBankYieldBundleMemo } from "./ofxBankYieldMemo";
-import { parseListResponse } from "./catalogCache";
 import { formatDateDMY } from "./dateFormat";
 import { buildPeriodOptions, getInitialPeriod } from "./period";
 
@@ -25,41 +24,6 @@ export interface Income {
   createdAt?: string;
   residentUnitId: string;
   type: IncomeType;
-}
-
-export function extractIncomeRows(raw: unknown): Record<string, unknown>[] {
-  const nested = parseLedgerSourceList(raw);
-  if (nested.length > 0) return nested;
-  return parseListResponse<Record<string, unknown>>(raw);
-}
-
-export function pickString(
-  row: Record<string, unknown>,
-  keys: string[],
-): string {
-  for (const k of keys) {
-    const v = row[k];
-    if (v === undefined || v === null) continue;
-    const s = String(v).trim();
-    if (s !== "" && s !== "null") return s;
-  }
-  return "";
-}
-
-/** YYYY-MM del vencimiento (evita desvios de fuso con strings sólo-data). */
-export function yearMonthFromDateField(
-  raw: string,
-): { y: string; m: string } | null {
-  const trimmed = raw.trim();
-  const isoDay = /^(\d{4})-(\d{2})(?:-\d{2})?/.exec(trimmed);
-  if (isoDay) return { y: isoDay[1], m: isoDay[2] };
-  const t = new Date(trimmed).getTime();
-  if (Number.isNaN(t)) return null;
-  const d = new Date(t);
-  return {
-    y: String(d.getUTCFullYear()),
-    m: String(d.getUTCMonth() + 1).padStart(2, "0"),
-  };
 }
 
 export function normalizeIncomeRow(

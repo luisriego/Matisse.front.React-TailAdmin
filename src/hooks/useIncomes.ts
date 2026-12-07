@@ -7,24 +7,27 @@ import {
   parseListResponse,
   readCachedIncomeTypes,
 } from "../utils/catalogCache";
+import { extractApiRows, yearMonthFromDateField } from "../utils/apiRows";
 import {
-  extractIncomeRows,
+  accountOptionsQueryKey,
+  incomesQueryKey,
+  incomeTypesQueryKey,
+  residentUnitsQueryKey,
+} from "./queryKeys";
+import {
   normalizeIncomeRow,
-  yearMonthFromDateField,
   type Income,
   type IncomeType,
   type ResidentUnit,
 } from "../utils/incomes";
 
-export const incomesQueryKey = ["incomes"] as const;
-export const residentUnitsQueryKey = ["resident-units"] as const;
-export const incomeTypesQueryKey = ["income-types"] as const;
-/**
- * Lightweight account list used by the "Novo Ingresso" modal dropdown.
- * Kept separate from `accountsQueryKey` (useAccounts) so the two pages never
- * share cache entries with different shapes (plain list vs. list+balances).
- */
-export const accountOptionsQueryKey = ["account-options"] as const;
+// Re-exported so existing importers of this hook keep their query-key imports.
+export {
+  accountOptionsQueryKey,
+  incomesQueryKey,
+  incomeTypesQueryKey,
+  residentUnitsQueryKey,
+};
 
 interface AccountOption {
   id: string;
@@ -110,7 +113,7 @@ async function fetchRawIncomes(
     throw new Error(`HTTP error! status: ${response.status}`);
   }
 
-  return extractIncomeRows(await response.json());
+  return extractApiRows(await response.json());
 }
 
 /**

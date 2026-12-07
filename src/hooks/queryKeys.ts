@@ -1,0 +1,23 @@
+/**
+ * Shared TanStack Query keys.
+ *
+ * Centralizing them lets pages and hooks invalidate the same cache entries
+ * (e.g. after a successful insert) without importing constants from an
+ * unrelated feature hook.
+ */
+
+export const residentUnitsQueryKey = ["resident-units"] as const;
+
+/**
+ * Lightweight account list used by the «Novo Ingresso» / «Nova Despesa» modal
+ * dropdowns. Kept separate from `accountsQueryKey` (useAccounts) so the two
+ * pages never share cache entries with different shapes (plain list vs.
+ * list+balances).
+ */
+export const accountOptionsQueryKey = ["account-options"] as const;
+
+export const incomeTypesQueryKey = ["income-types"] as const;
+export const expenseTypesQueryKey = ["expense-types"] as const;
+
+export const incomesQueryKey = ["incomes"] as const;
+export const expensesQueryKey = ["expenses"] as const;
