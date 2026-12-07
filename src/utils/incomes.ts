@@ -2,6 +2,7 @@ import { parseLedgerSourceList } from "./buildAccountLedger";
 import { isBankYieldBundleMemo } from "./ofxBankYieldMemo";
 import { parseListResponse } from "./catalogCache";
 import { formatDateDMY } from "./dateFormat";
+import { buildPeriodOptions, getInitialPeriod } from "./period";
 
 export interface ResidentUnit {
   id: string;
@@ -123,48 +124,13 @@ export function sortIncomesByDueDateAsc(list: Income[]): Income[] {
   return [...list].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
 
-const monthNamesPt = [
-  "janeiro",
-  "fevereiro",
-  "março",
-  "abril",
-  "maio",
-  "junho",
-  "julho",
-  "agosto",
-  "setembro",
-  "outubro",
-  "novembro",
-  "dezembro",
-];
-
-export const getInitialPeriod = (): string => {
-  const now = new Date();
-  now.setMonth(now.getMonth() - 1);
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  return `${now.getFullYear()}-${month}`;
-};
-
-export const formatPeriodLabel = (period: string): string => {
-  const [year, month] = period.split("-");
-  if (!year || !month) return period;
-  const monthIndex = Number(month) - 1;
-  if (monthIndex < 0 || monthIndex > 11) return period;
-  return `${monthNamesPt[monthIndex]} de ${year}`;
-};
-
-export const buildPeriodOptions = (count: number): string[] => {
-  const options: string[] = [];
-  const cursor = new Date();
-  cursor.setDate(1);
-  for (let i = 0; i < count; i += 1) {
-    const year = cursor.getFullYear();
-    const month = String(cursor.getMonth() + 1).padStart(2, "0");
-    options.push(`${year}-${month}`);
-    cursor.setMonth(cursor.getMonth() - 1);
-  }
-  return options;
-};
+// Period math lives in ./period (shared with the Despesas page); re-exported
+// here so existing Incomes imports keep working.
+export {
+  buildPeriodOptions,
+  formatPeriodLabel,
+  getInitialPeriod,
+} from "./period";
 
 export const INCOMES_SELECTED_PERIOD_KEY = "ingressos.selectedPeriodYm";
 
