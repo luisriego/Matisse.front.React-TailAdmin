@@ -1,0 +1,334 @@
+@use "../styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+// --- Period toolbar ---------------------------------------------------------
+
+.periodBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.periodLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-600);
+
+  .dark & {
+    color: var(--color-gray-300);
+  }
+}
+
+.periodSelect {
+  height: var(--space-10);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gray-300);
+  background: var(--color-white);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-900);
+  box-shadow: var(--shadow-xs);
+
+  &:focus {
+    @include focus-ring;
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background: var(--color-gray-900);
+    color: var(--color-gray-200);
+  }
+}
+
+// --- Status / empty states --------------------------------------------------
+
+.status {
+  text-align: center;
+  font-size: var(--font-size-sm);
+}
+
+.statusMuted {
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.statusError {
+  color: var(--color-error-500);
+}
+
+.inlineCode {
+  border-radius: var(--radius-xs);
+  background: var(--color-gray-100);
+  padding: 0 var(--space-1);
+
+  .dark & {
+    background: var(--color-gray-800);
+  }
+}
+
+// --- Table card -------------------------------------------------------------
+
+.tableCard {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-gray-200);
+  background: var(--color-white);
+
+  .dark & {
+    border-color: rgb(255 255 255 / 0.05);
+    background: rgb(255 255 255 / 0.03);
+  }
+}
+
+.tableScroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 720px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.headerRow {
+  border-bottom: 1px solid var(--color-gray-100);
+
+  .dark & {
+    border-color: rgb(255 255 255 / 0.05);
+  }
+}
+
+.body {
+  > tr + tr {
+    border-top: 1px solid var(--color-gray-100);
+
+    .dark & {
+      border-color: rgb(255 255 255 / 0.05);
+    }
+  }
+}
+
+// --- Header cells -----------------------------------------------------------
+
+.headerCell {
+  padding: var(--space-3) var(--space-5);
+  font-weight: 500;
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+
+  @include respond("sm") {
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
+}
+
+// --- Column geometry --------------------------------------------------------
+
+.colType {
+  width: 26%;
+  min-width: 11rem;
+  padding-right: var(--space-8);
+}
+
+.colAmount {
+  width: 11%;
+  min-width: 6.5rem;
+  text-align: right;
+  white-space: nowrap;
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
+}
+
+.colUnit {
+  width: 13%;
+  min-width: 7rem;
+  padding-left: var(--space-4);
+  padding-right: var(--space-4);
+
+  @include respond("sm") {
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
+  }
+}
+
+.colDesc {
+  width: 50%;
+  min-width: 18rem;
+  max-width: none;
+  padding-left: var(--space-6);
+  padding-right: var(--space-5);
+
+  @include respond("sm") {
+    padding-right: var(--space-6);
+  }
+}
+
+// --- Data cells -------------------------------------------------------------
+
+.cell {
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--font-size-sm);
+
+  @include respond("sm") {
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
+}
+
+.cellAmount {
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.cellUnit {
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.cellDesc {
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-300);
+  }
+}
+
+.descText {
+  // Title attribute carries the full text; visual clamping happens on demand.
+  line-height: 1.375; // leading-snug
+}
+
+.descClamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dueDate {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-gray-400);
+
+  .dark & {
+    color: var(--color-gray-500);
+  }
+}
+
+// --- Yield bundle row -------------------------------------------------------
+
+.yieldRow {
+  background: rgb(236 243 255 / 0.35); // brand-50/35
+
+  .dark & {
+    background: rgb(22 25 80 / 0.2); // brand-950/20
+  }
+}
+
+.yieldTitleWrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.yieldToggle {
+  display: inline-flex;
+  width: var(--space-8);
+  height: var(--space-8);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-gray-300);
+  background: var(--color-white);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-gray-800);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+
+  &:hover {
+    background: var(--color-gray-50);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  .dark & {
+    border-color: var(--color-gray-600);
+    background: var(--color-gray-900);
+    color: var(--color-gray-200);
+
+    &:hover {
+      background: var(--color-gray-800);
+    }
+  }
+}
+
+.yieldTitleText {
+  min-width: 0;
+}
+
+.yieldTitle {
+  font-weight: 500;
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.yieldCount {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.bundleAmount {
+  font-weight: 500;
+}
+
+// --- Expanded yield detail rows ---------------------------------------------
+
+.detailRow {
+  border-left: 4px solid rgb(194 214 255 / 0.8); // brand-200/80
+  background: rgb(249 250 251 / 0.9); // gray-50/90
+
+  .dark & {
+    border-left-color: var(--color-brand-800);
+    background: rgb(16 24 40 / 0.45); // gray-900/45
+  }
+}
+
+.detailTypeCell {
+  padding-left: var(--space-10);
+}

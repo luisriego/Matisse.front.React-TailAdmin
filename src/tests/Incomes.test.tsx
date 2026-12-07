@@ -1,14 +1,15 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HelmetProvider } from "react-helmet-async";
 import { MemoryRouter } from "react-router-dom";
 import { http, HttpResponse } from "msw";
 import { server } from "./mocks/server";
+import { renderWithQuery } from "./test-utils";
 import Incomes from "../pages/Incomes";
 
 function renderIncomes() {
-  return render(
+  return renderWithQuery(
     <HelmetProvider>
       <MemoryRouter>
         <Incomes />
@@ -34,6 +35,7 @@ describe("Incomes", () => {
     localStorage.setItem("token", "mock-token");
 
     server.use(
+      http.get("/api/v1/incomes/date-range/:year/:month", () => new HttpResponse(null, { status: 404 })),
       http.get("/api/v1/resident-unit/actives", () => HttpResponse.json([])),
       http.get("/api/v1/income-types", () => HttpResponse.json([])),
       http.get("/api/v1/incomes", () => HttpResponse.json([]))
@@ -50,6 +52,7 @@ describe("Incomes", () => {
     localStorage.setItem("token", "mock-token");
     const typeId = "146b4777-5eb6-4d3d-bed7-000000000001";
     server.use(
+      http.get("/api/v1/incomes/date-range/:year/:month", () => new HttpResponse(null, { status: 404 })),
       http.get("/api/v1/resident-unit/actives", () => HttpResponse.json([])),
       http.get("/api/v1/income-types", () =>
         HttpResponse.json({
@@ -96,6 +99,7 @@ describe("Incomes", () => {
     const tipoRend = "type-rend";
     const tipoTaxa = "type-taxa";
     server.use(
+      http.get("/api/v1/incomes/date-range/:year/:month", () => new HttpResponse(null, { status: 404 })),
       http.get("/api/v1/resident-unit/actives", () => HttpResponse.json([])),
       http.get("/api/v1/income-types", () =>
         HttpResponse.json({
@@ -146,9 +150,7 @@ describe("Incomes", () => {
     expect(await screen.findByText("Rendimentos Financeiros")).toBeInTheDocument();
     expect(screen.getByText(/\(\s*2\s+lançamentos\s*\)/)).toBeInTheDocument();
     expect(
-      screen.getByText("RENDIMENTOS REND PAGO APLIC AUT MAIS", {
-        selector: "span.leading-snug",
-      }),
+      await screen.findByText("RENDIMENTOS REND PAGO APLIC AUT MAIS"),
     ).toBeInTheDocument();
     expect(screen.getByText(/Compensação de boletos/i)).toBeInTheDocument();
 
@@ -163,13 +165,14 @@ describe("Incomes", () => {
     localStorage.setItem("token", "mock-token");
 
     server.use(
+      http.get("/api/v1/incomes/date-range/:year/:month", () => new HttpResponse(null, { status: 404 })),
       http.get("/api/v1/resident-unit/actives", () => HttpResponse.json([])),
       http.get("/api/v1/income-types", () => HttpResponse.json([])),
       http.get("/api/v1/incomes", () => HttpResponse.json([])),
     );
 
     const user = userEvent.setup();
-    const view = render(
+    const view = renderWithQuery(
       <HelmetProvider>
         <MemoryRouter>
           <Incomes />
@@ -186,7 +189,7 @@ describe("Incomes", () => {
 
     view.unmount();
 
-    render(
+    renderWithQuery(
       <HelmetProvider>
         <MemoryRouter>
           <Incomes />
