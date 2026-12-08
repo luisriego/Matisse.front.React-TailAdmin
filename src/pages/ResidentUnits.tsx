@@ -1,97 +1,70 @@
-import React, { useState, useEffect, useCallback } from "react";
-import PageMeta from '../components/common/PageMeta';
-import PageBreadcrumb from '../components/common/PageBreadCrumb';
-import ComponentCard from '../components/common/ComponentCard';
-import DataTable, { ColumnDef } from '../components/tables/DataTable';
+import { useState, type ReactElement } from "react";
+import PageMeta from "../components/common/PageMeta";
+import PageBreadcrumb from "../components/common/PageBreadCrumb";
+import ComponentCard from "../components/common/ComponentCard";
+import Badge from "../components/ui/badge/Badge";
+import Button from "../components/ui/button/Button";
 import { PencilIcon } from "../icons";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableRow,
+} from "../components/ui/table";
 import EditResidentUnitModal from "../components/modal/EditResidentUnitModal";
-import { ResidentUnit } from "../types/residentUnit"; 
 import BulkAddUnitsModal from "../components/modal/BulkAddUnitsModal";
-import { fetchActiveResidentUnits } from "../utils/fetchActiveResidentUnits";
+import { useResidentUnits } from "../hooks/useResidentUnits";
+import type { ResidentUnit } from "../types/residentUnit";
+import styles from "./ResidentUnits.module.scss";
 
-
-const ResidentUnits: React.FC = () => {
-  const [residentUnits, setResidentUnits] = useState<ResidentUnit[]>([]);
-  const [loadingResidentUnits, setLoadingResidentUnits] = useState(true);
-  const [residentUnitsError, setResidentUnitsError] = useState<string | null>(null);
-
+const ResidentUnits = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedUnit, setSelectedUnit] = useState<ResidentUnit | null>(null);
-
   const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
 
-  const fetchResidentUnits = useCallback(async () => {
-    setLoadingResidentUnits(true);
-    setResidentUnitsError(null);
-    try {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        throw new Error("Token de autenticação não encontrado.");
-      }
-
-      const units = await fetchActiveResidentUnits(token);
-      setResidentUnits(units);
-
-    } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : 'Ocorreu um erro desconhecido.';
-      setResidentUnitsError(`Falha ao carregar as unidades residenciais: ${errorMessage}`);
-      console.error("Failed to fetch resident units:", err);
-    } finally {
-      setLoadingResidentUnits(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchResidentUnits();
-  }, [fetchResidentUnits]);
+  const { residentUnits, isLoading, error, refreshResidentUnits } =
+    useResidentUnits();
 
   const handleOpenEditModal = (unit: ResidentUnit) => {
     setSelectedUnit(unit);
     setIsEditModalOpen(true);
   };
 
-  const columns: ColumnDef<ResidentUnit>[] = [
-    {
-      key: 'unit',
-      header: 'Unidade',
-      className: 'w-24', 
-      cell: (unit) => <span className="font-medium text-gray-800 text-theme-sm dark:text-white/90">{unit.unit}</span>,
-    },
-    {
-      key: 'idealFraction',
-      header: 'Fração Ideal',
-      className: 'w-32', 
-      cell: (unit) => <span className="text-gray-500 text-theme-sm dark:text-gray-400">{unit.idealFraction}</span>,
-    },
-    {
-      key: 'isActive',
-      header: 'Ativo',
-      className: 'w-24 text-center', 
-      cell: (unit) => (
-        <span className={`px-2 py-1 text-xs font-medium rounded-full ${unit.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-          {unit.isActive ? 'Sim' : 'Não'}
-        </span>
-      ),
-    },
-    {
-      key: 'notificationRecipients',
-      header: 'Destinatários',
-      className: 'w-auto', 
-      cell: (unit) => <span className="text-gray-500 text-theme-sm dark:text-gray-400">{(unit.notificationRecipients || []).map(r => r.name).join(', ')}</span>,
-    },
-    {
-        key: 'actions',
-        header: 'Ações',
-        className: 'w-28', 
-        cell: (unit) => (
-            <div className="flex items-center justify-center gap-2">
-                <button type="button" onClick={() => handleOpenEditModal(unit)} className="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white/90">
-                    <PencilIcon className="size-5" />
-                </button>
-            </div>
-        )
-    }
-  ];
+  const renderUnitRow = (unit: ResidentUnit): ReactElement => (
+    <TableRow key={unit.id}>
+      <TableCell className={`${styles.cell} ${styles.colUnit}`}>
+        {unit.unit}
+      </TableCell>
+      <TableCell
+        className={`${styles.cell} ${styles.colFraction} ${styles.cellMuted}`}
+      >
+        {unit.idealFraction}
+      </TableCell>
+      <TableCell className={`${styles.cell} ${styles.colStatus}`}>
+        <Badge size="sm" color={unit.isActive ? "success" : "error"}>
+          {unit.isActive ? "Sim" : "Não"}
+        </Badge>
+      </TableCell>
+      <TableCell
+        className={`${styles.cell} ${styles.colRecipients} ${styles.cellMuted}`}
+      >
+        {(unit.notificationRecipients || []).map((r) => r.name).join(", ")}
+      </TableCell>
+      <TableCell className={`${styles.cell} ${styles.colActions}`}>
+        <div className={styles.actionButtons}>
+          <button
+            type="button"
+            onClick={() => handleOpenEditModal(unit)}
+            className={`${styles.actionButton} ${styles.actionEdit}`}
+            aria-label={`Editar ${unit.unit}`}
+          >
+            <PencilIcon />
+          </button>
+        </div>
+      </TableCell>
+    </TableRow>
+  );
 
   return (
     <>
@@ -100,28 +73,69 @@ const ResidentUnits: React.FC = () => {
         description="Página para visualização e gerenciamento de unidades residenciais"
       />
       <PageBreadcrumb pageTitle="Unidades Residenciais" />
-
-      <div className="space-y-6">
-        <div className="flex flex-wrap justify-end gap-2">
-          {residentUnits.length === 0 && !loadingResidentUnits && (
-            <button
-              type="button"
-              onClick={() => setIsBulkModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-lg transition px-4 py-3 text-sm bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600"
-            >
+      <div className={styles.page}>
+        {!isLoading && residentUnits.length === 0 && (
+          <div className={styles.bulkBar}>
+            <Button size="sm" onClick={() => setIsBulkModalOpen(true)}>
               Configurar Edifício (Ações em Massa)
-            </button>
-          )}
-        </div>
+            </Button>
+          </div>
+        )}
         <ComponentCard title="Todas as Unidades Residenciais">
-          {loadingResidentUnits ? (
-            <p className="text-center">Carregando unidades residenciais...</p>
-          ) : residentUnitsError ? (
-            <p className="text-center text-error-500">{residentUnitsError}</p>
+          {isLoading ? (
+            <p className={styles.status}>Carregando unidades residenciais...</p>
+          ) : error ? (
+            <p className={`${styles.status} ${styles.statusError}`}>
+              Falha ao carregar as unidades residenciais.
+            </p>
           ) : residentUnits.length === 0 ? (
-            <p className="text-center text-gray-500 dark:text-gray-400">Nenhuma unidade residencial registrada ainda.</p>
+            <p className={`${styles.status} ${styles.statusMuted}`}>
+              Nenhuma unidade residencial registrada ainda.
+            </p>
           ) : (
-            <DataTable columns={columns} data={residentUnits} />
+            <div className={styles.tableCard}>
+              <div className={styles.tableScroll}>
+                <Table className={styles.table}>
+                  <TableHeader>
+                    <TableRow className={styles.headerRow}>
+                      <TableCell
+                        isHeader
+                        className={`${styles.headerCell} ${styles.colUnit}`}
+                      >
+                        Unidade
+                      </TableCell>
+                      <TableCell
+                        isHeader
+                        className={`${styles.headerCell} ${styles.colFraction}`}
+                      >
+                        Fração Ideal
+                      </TableCell>
+                      <TableCell
+                        isHeader
+                        className={`${styles.headerCell} ${styles.colStatus}`}
+                      >
+                        Ativo
+                      </TableCell>
+                      <TableCell
+                        isHeader
+                        className={`${styles.headerCell} ${styles.colRecipients}`}
+                      >
+                        Destinatários
+                      </TableCell>
+                      <TableCell
+                        isHeader
+                        className={`${styles.headerCell} ${styles.colActions}`}
+                      >
+                        Ações
+                      </TableCell>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className={styles.body}>
+                    {residentUnits.map(renderUnitRow)}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
           )}
         </ComponentCard>
 
@@ -129,13 +143,13 @@ const ResidentUnits: React.FC = () => {
           isOpen={isEditModalOpen}
           onClose={() => setIsEditModalOpen(false)}
           unit={selectedUnit}
-          onUnitUpdate={fetchResidentUnits}
+          onUnitUpdate={refreshResidentUnits}
         />
 
         <BulkAddUnitsModal
           isOpen={isBulkModalOpen}
           onClose={() => setIsBulkModalOpen(false)}
-          onUnitsAdded={fetchResidentUnits}
+          onUnitsAdded={refreshResidentUnits}
         />
       </div>
     </>
