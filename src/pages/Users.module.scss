@@ -1,0 +1,145 @@
+@use "../styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+// --- Status / empty states --------------------------------------------------
+
+.status {
+  text-align: center;
+  font-size: var(--font-size-sm);
+}
+
+.statusMuted {
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.statusError {
+  color: var(--color-error-500);
+}
+
+// --- Table card -------------------------------------------------------------
+
+.tableCard {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-gray-200);
+  background: var(--color-white);
+
+  .dark & {
+    border-color: rgb(255 255 255 / 0.05);
+    background: rgb(255 255 255 / 0.03);
+  }
+}
+
+.tableScroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 640px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.headerRow {
+  border-bottom: 1px solid var(--color-gray-100);
+
+  .dark & {
+    border-color: rgb(255 255 255 / 0.05);
+  }
+}
+
+.body {
+  > tr + tr {
+    border-top: 1px solid var(--color-gray-100);
+
+    .dark & {
+      border-color: rgb(255 255 255 / 0.05);
+    }
+  }
+}
+
+// --- Header cells -----------------------------------------------------------
+
+.headerCell {
+  padding: var(--space-3) var(--space-5);
+  font-weight: 500;
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+
+  @include respond("sm") {
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
+}
+
+// --- Column geometry --------------------------------------------------------
+// Mirrors the legacy Tailwind widths: user (name + email) widest, unit and
+// status narrower.
+
+.colUser {
+  width: 45%;
+  min-width: 14rem;
+}
+
+.colUnit {
+  width: 30%;
+  min-width: 9rem;
+}
+
+.colStatus {
+  width: 25%;
+  min-width: 8rem;
+}
+
+// --- Data cells -------------------------------------------------------------
+
+.cell {
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--font-size-sm);
+
+  @include respond("sm") {
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
+}
+
+.cellName {
+  display: block;
+  font-weight: 500;
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.cellEmail {
+  display: block;
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.cellMuted {
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}

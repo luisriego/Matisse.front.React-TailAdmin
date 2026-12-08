@@ -21,3 +21,4 @@ export const expenseTypesQueryKey = ["expense-types"] as const;
 
 export const incomesQueryKey = ["incomes"] as const;
 export const expensesQueryKey = ["expenses"] as const;
+export const usersQueryKey = ["users"] as const;
