@@ -28,3 +28,13 @@ export const usersQueryKey = ["users"] as const;
  * `[...recurringExpensesQueryKey, year]` (same pattern as `expensesQueryKey`).
  */
 export const recurringExpensesQueryKey = ["recurring-expenses"] as const;
+
+/**
+ * Slips page server state. Gas price is a single global value; gas readings
+ * and monthly billing params are scoped per `YYYY-MM` via
+ * `[...key, ym]` (same pattern as `recurringExpensesQueryKey`).
+ */
+export const gasPriceQueryKey = ["gas-price"] as const;
+export const gasReadingsQueryKey = ["gas-readings"] as const;
+export const billingParamsQueryKey = ["billing-params"] as const;
+export const latestExpenseMonthQueryKey = ["latest-expense-month"] as const;
