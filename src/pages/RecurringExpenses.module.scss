@@ -1,0 +1,215 @@
+@use "../styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+// --- Year toolbar -----------------------------------------------------------
+
+.yearBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.yearNav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.yearButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-8);
+  height: var(--space-8);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gray-300);
+  background: var(--color-white);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-700);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-hover);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background: var(--color-gray-900);
+    color: var(--color-gray-200);
+  }
+}
+
+.yearLabel {
+  min-width: 4rem;
+  text-align: center;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-900);
+
+  .dark & {
+    color: var(--color-gray-100);
+  }
+}
+
+// --- Status / empty states --------------------------------------------------
+
+.status {
+  text-align: center;
+  font-size: var(--font-size-sm);
+}
+
+.statusMuted {
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.statusError {
+  color: var(--color-error-500);
+}
+
+// --- Table card -------------------------------------------------------------
+
+.tableCard {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-gray-200);
+  background: var(--color-white);
+
+  .dark & {
+    border-color: rgb(255 255 255 / 0.05);
+    background: rgb(255 255 255 / 0.03);
+  }
+}
+
+.tableScroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 880px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.headerRow {
+  border-bottom: 1px solid var(--color-gray-100);
+
+  .dark & {
+    border-color: rgb(255 255 255 / 0.05);
+  }
+}
+
+.body {
+  > tr + tr {
+    border-top: 1px solid var(--color-gray-100);
+
+    .dark & {
+      border-color: rgb(255 255 255 / 0.05);
+    }
+  }
+}
+
+// --- Header cells -----------------------------------------------------------
+
+.headerCell {
+  padding: var(--space-3) var(--space-5);
+  font-weight: 500;
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+
+  @include respond("sm") {
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
+}
+
+// --- Column geometry --------------------------------------------------------
+// Mirrors the legacy Tailwind widths: descrição 2/5, status 1/12, dia 1/12,
+// meses 1/5, tipo de monto 1/6, monto padrão 1/6.
+
+.colDesc {
+  width: 40%;
+  min-width: 12rem;
+}
+
+.colStatus {
+  width: 9%;
+  min-width: 5.5rem;
+}
+
+.colDueDay {
+  width: 9%;
+  min-width: 5.5rem;
+  white-space: nowrap;
+}
+
+.colMonths {
+  width: 20%;
+  min-width: 8rem;
+}
+
+.colAmountType {
+  width: 11%;
+  min-width: 6rem;
+}
+
+.colAmount {
+  width: 11%;
+  min-width: 7rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+// --- Data cells -------------------------------------------------------------
+
+.cell {
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--font-size-sm);
+
+  @include respond("sm") {
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
+}
+
+.cellStrong {
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.cellMuted {
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.cellDescText {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

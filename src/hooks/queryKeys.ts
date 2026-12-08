@@ -22,3 +22,9 @@ export const expenseTypesQueryKey = ["expense-types"] as const;
 export const incomesQueryKey = ["incomes"] as const;
 export const expensesQueryKey = ["expenses"] as const;
 export const usersQueryKey = ["users"] as const;
+
+/**
+ * Recurring-expense definitions, scoped per year via
+ * `[...recurringExpensesQueryKey, year]` (same pattern as `expensesQueryKey`).
+ */
+export const recurringExpensesQueryKey = ["recurring-expenses"] as const;
