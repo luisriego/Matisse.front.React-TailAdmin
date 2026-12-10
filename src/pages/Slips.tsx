@@ -3,10 +3,16 @@ import { useNavigate } from "react-router-dom";
 import PageMeta from '../components/common/PageMeta';
 import PageBreadcrumb from '../components/common/PageBreadCrumb';
 import { Hook } from 'flatpickr/dist/types/options';
-import { Modal } from "../components/ui/modal";
 import AddGasConsumptionModal from "../components/modal/AddGasConsumptionModal";
 import AddAccountModal from "../components/modal/AddAccountModal";
 import ConfirmationModal from "../components/modal/ConfirmationModal";
+import BaselineGasModal from "../components/slips/BaselineGasModal";
+import GasPriceModal from "../components/slips/GasPriceModal";
+import GeneratedSlipsPanel from "../components/slips/GeneratedSlipsPanel";
+import ExplainModal, {
+  type ExpectedInputsField,
+  type ExpectedInputsValues,
+} from "../components/slips/ExplainModal";
 import SlipSettings from "../components/slips/SlipSettings";
 import GasConsumptionCard from "../components/gas/GasConsumptionCard";
 import GenerateSlipsCard from "../components/slips/GenerateSlipsCard";
@@ -36,9 +42,6 @@ import {
   parsePtBrCurrencyToCents,
   parseRequiredCurrencyToCents,
   formatReaisFromCents,
-  formatCentsToPtBr,
-  formatSlipAmount,
-  formatIsoDate,
   collectUuidCandidates,
 } from "../utils/slipPresentation";
 import {
@@ -61,16 +64,8 @@ import {
   clearSlipsWizardReferenceYm,
 } from "../utils/slipsWizardReference";
 import { fetchActiveResidentUnits } from "../utils/fetchActiveResidentUnits";
+import type { SlipRecord } from "../components/slips/types";
 
-type SlipRecord = {
-  id: string;
-  residentUnitId?: string | null;
-  amount?: number | null;
-  status?: string | null;
-  dueDate?: string | null;
-  createdAt?: string | null;
-  paidAt?: string | null;
-};
 
 const Slips: React.FC = () => {
   const navigate = useNavigate();
@@ -676,6 +671,67 @@ const Slips: React.FC = () => {
     [expectedCents, explainSummary, explainQuadraturaDifference, explainSyndicComparableCents],
   );
 
+  /** Groups the nine direct-comparison inputs for the explain modal. */
+  const expectedInputs = useMemo<ExpectedInputsValues>(
+    () => ({
+      total: expectedTotalInput,
+      base: expectedBaseInput,
+      syndic: expectedSyndicInput,
+      syndicShared: expectedSyndicSharedInput,
+      syndicIndividual: expectedSyndicIndividualInput,
+      syndicIndividualUnit: expectedSyndicIndividualUnit,
+      extra: expectedExtraInput,
+      reserve: expectedReserveInput,
+      gas: expectedGasInput,
+    }),
+    [
+      expectedTotalInput,
+      expectedBaseInput,
+      expectedSyndicInput,
+      expectedSyndicSharedInput,
+      expectedSyndicIndividualInput,
+      expectedSyndicIndividualUnit,
+      expectedExtraInput,
+      expectedReserveInput,
+      expectedGasInput,
+    ],
+  );
+
+  const handleExpectedChange = useCallback(
+    (field: ExpectedInputsField, value: string) => {
+      switch (field) {
+        case "total":
+          setExpectedTotalInput(value);
+          break;
+        case "base":
+          setExpectedBaseInput(value);
+          break;
+        case "syndic":
+          setExpectedSyndicInput(value);
+          break;
+        case "syndicShared":
+          setExpectedSyndicSharedInput(value);
+          break;
+        case "syndicIndividual":
+          setExpectedSyndicIndividualInput(value);
+          break;
+        case "syndicIndividualUnit":
+          setExpectedSyndicIndividualUnit(value);
+          break;
+        case "extra":
+          setExpectedExtraInput(value);
+          break;
+        case "reserve":
+          setExpectedReserveInput(value);
+          break;
+        case "gas":
+          setExpectedGasInput(value);
+          break;
+      }
+    },
+    [],
+  );
+
   const persistedSlipIdsForTargetMonth = useMemo(() => {
     if (!targetMonth) return [];
     const key = `slips.generated.ids.${ymFromDateLocal(targetMonth)}`;
@@ -1249,164 +1305,36 @@ const Slips: React.FC = () => {
         onSave={handleSaveGasConsumption}
       />
 
-      <Modal
+      <BaselineGasModal
         isOpen={isBaselineGasModalOpen}
         onClose={handleDismissBaselineGasModal}
-        title="Contadores iniciais de gás"
-        width="lg"
-        showCloseButton={false}
-        closeOnBackdropClick={false}
-        closeOnEscape={false}
-      >
-        <div className={styles.stackMd}>
-          <p className={styles.mutedText}>
-            Escolha o <strong className={styles.strongText}>mês de referência</strong>. Cada valor é a
-            leitura do contador nesse mês. Só aparecem unidades sem registo nesse período. Pode gravar aqui, fechar sem
-            gravar ou ir a <strong className={styles.strongText}>Unidades residenciais</strong>.
-          </p>
-          <div>
-            <label
-              htmlFor="baseline-gas-period-ym"
-              className={styles.label}
-            >
-              Mês de referência do contador
-            </label>
-            <input
-              id="baseline-gas-period-ym"
-              type="month"
-              value={baselinePeriodYm}
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v) handleBaselinePeriodYmChange(v);
-              }}
-              className={`${styles.input} ${styles.inputMonth}`}
-              disabled={savingBaselineGas}
-            />
-            <p className={styles.hintXs}>
-              Período selecionado:{" "}
-              <strong className={styles.strongMuted}>{baselineHumanLabel}</strong>
-              {baselineMissingLoading ? " — a atualizar a lista…" : null}
-            </p>
-          </div>
-          {unitsNeedingBaselineGas.length === 0 && !baselineMissingLoading ? (
-            <p className={styles.mutedText}>
-              Nenhuma unidade carece de leitura neste mês. Escolha outro mês se pretender registar ou corrigir doutro
-              período.
-            </p>
-          ) : null}
-          <div className={styles.scrollList}>
-            {unitsNeedingBaselineGas.map((u) => (
-              <div key={u.id} className={styles.unitRow}>
-                <span className={styles.unitName}>{u.unit}</span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  value={baselineGasInput[u.id] ?? ""}
-                  onChange={(e) =>
-                    setBaselineGasInput((prev) => ({ ...prev, [u.id]: e.target.value }))
-                  }
-                  placeholder="m³"
-                  className={`${styles.input} ${styles.inputRight}`}
-                  disabled={savingBaselineGas}
-                />
-              </div>
-            ))}
-          </div>
-          {baselineGasError && (
-            <p className={styles.errorText}>{baselineGasError}</p>
-          )}
-          <p className={styles.mutedXs}>
-            <strong className={styles.hintStrong}>Fechar sem guardar:</strong> sai deste
-            assistente sem gravar; as unidades continuam sem leitura neste mês.{" "}
-            <strong className={styles.hintStrong}>Não definir aqui:</strong> fecha e abre
-            &quot;Unidades residenciais&quot; para registar o contador no formulário de cada unidade.
-          </p>
-          <div className={styles.modalActions}>
-            <button
-              type="button"
-              onClick={handleDismissBaselineGasModal}
-              className={styles.btnSecondary}
-              disabled={savingBaselineGas}
-            >
-              Fechar sem guardar
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                handleDismissBaselineGasModal();
-                navigate("/unidades-residenciais");
-              }}
-              className={styles.btnBrandOutline}
-              disabled={savingBaselineGas}
-            >
-              Não definir aqui — abrir Unidades residenciais
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleSaveBaselineGasReadings()}
-              className={styles.btnPrimary}
-              disabled={
-                savingBaselineGas ||
-                baselineMissingLoading ||
-                unitsNeedingBaselineGas.length === 0
-              }
-            >
-              {savingBaselineGas ? "Guardando..." : "Guardar contadores"}
-            </button>
-          </div>
-        </div>
-      </Modal>
+        units={unitsNeedingBaselineGas}
+        gasInputs={baselineGasInput}
+        onUnitChange={(unitId, value) =>
+          setBaselineGasInput((prev) => ({ ...prev, [unitId]: value }))
+        }
+        error={baselineGasError}
+        isSaving={savingBaselineGas}
+        periodYm={baselinePeriodYm}
+        onPeriodYmChange={handleBaselinePeriodYmChange}
+        periodLabel={baselineHumanLabel}
+        isMissingLoading={baselineMissingLoading}
+        onSave={handleSaveBaselineGasReadings}
+        onOpenUnits={() => {
+          handleDismissBaselineGasModal();
+          navigate("/unidades-residenciais");
+        }}
+      />
 
-      <Modal
+      <GasPriceModal
         isOpen={isGasPriceModalOpen}
         onClose={() => setIsGasPriceModalOpen(false)}
-        title="Definir preço do gás"
-        width="md"
-        showCloseButton={false}
-        closeOnBackdropClick={false}
-        closeOnEscape={false}
-      >
-        <div className={styles.stackMd}>
-          <p className={styles.mutedText}>
-            O preço do gás ainda não está definido. Informe o valor por m³ para habilitar a geração de boletos.
-          </p>
-          <div>
-            <label className={styles.label}>
-              Preço do m³ (R$)
-            </label>
-            <input
-              type="text"
-              inputMode="decimal"
-              value={gasPriceInput}
-              onChange={(e) => setGasPriceInput(e.target.value)}
-              placeholder="Ex.: 26,40"
-              className={styles.inputLarge}
-              disabled={savingGasPrice}
-            />
-          </div>
-          {gasPriceModalError && (
-            <p className={styles.errorText}>{gasPriceModalError}</p>
-          )}
-          <div className={styles.modalActionsEnd}>
-            <button
-              type="button"
-              onClick={() => setIsGasPriceModalOpen(false)}
-              className={styles.btnSecondary}
-              disabled={savingGasPrice}
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={handleSaveGasPrice}
-              className={styles.btnPrimary}
-              disabled={savingGasPrice}
-            >
-              {savingGasPrice ? "Guardando..." : "Guardar preço"}
-            </button>
-          </div>
-        </div>
-      </Modal>
+        value={gasPriceInput}
+        onChange={setGasPriceInput}
+        error={gasPriceModalError}
+        isSaving={savingGasPrice}
+        onSave={handleSaveGasPrice}
+      />
 
       <ConfirmationModal
         isOpen={isConfirmationModalOpen}
@@ -1422,404 +1350,31 @@ const Slips: React.FC = () => {
         isLoading={isGenerating}
       />
 
-      <Modal
+      <ExplainModal
         isOpen={isExplainModalOpen}
         onClose={() => setIsExplainModalOpen(false)}
-        title="Validação de geração (sem persistir)"
-        width="4xl"
-      >
-        <div className={styles.stackMd}>
-          <p className={styles.mutedText}>
-            Esta análise não grava boletos. Use para validar quadratura, identificar linhas não alocadas e comparar com
-            o demonstrativo antes de gerar.
-          </p>
-          <div className={styles.toolbarWrap}>
-            <button
-              type="button"
-              onClick={() => void fetchGenerationExplain()}
-              className={styles.btnPrimary}
-              disabled={isLoadingExplain}
-            >
-              {isLoadingExplain ? "Analisando..." : "Atualizar análise"}
-            </button>
-            <button
-              type="button"
-              onClick={() => void generateWithAccountingCheck()}
-              className={styles.btnSuccess}
-              disabled={isLoadingExplain || isGenerating || syndicValidation?.blocking === true}
-            >
-              {isGenerating ? "Gerando..." : "Gerar boletos agora"}
-            </button>
-            {explainSummary?.gasFromEventsCalendarMonth && (
-              <span className={styles.mutedXs}>
-                Gás carregado do calendário: {explainSummary.gasFromEventsCalendarMonth}
-              </span>
-            )}
-          </div>
-          {explainError && (
-            <p className={styles.errorText}>{explainError}</p>
-          )}
-          {explainSummary && (
-            <div className={styles.stackMd}>
-              {explainSummary.missingFromBackend.length > 0 && (
-                <div className={styles.missingPanel}>
-                  <p className={styles.emphasis}>Componentes não retornados pelo backend:</p>
-                  <p>{explainSummary.missingFromBackend.join(", ")}</p>
-                  <p className={styles.missingNote}>
-                    Os valores marcados com * na tabela não vieram no payload de <code>explain</code> por unidade; quando dá para
-                    calcular neste cliente (ex.: consumo × preço do gás ou taxas/fixos que você informou nos campos de geração), eles aparecem
-                    preenchidos — o * indica apenas que{" "}
-                    <strong className={styles.emphasis}>não são totais garantidos pela API.</strong>
-                    Para fechar só com servidor, o backend deve devolver esses componentes por unidade e nos totais.
-                  </p>
-                </div>
-              )}
-              <div className={styles.tableScroll}>
-                <table className={styles.table}>
-                  <thead className={styles.tableHead}>
-                    <tr>
-                      <th className={styles.cellLeft}>Apto.</th>
-                      <th className={styles.cellRight}>Fração ideal</th>
-                      <th className={styles.cellRight}>Despesas previstas</th>
-                      <th className={styles.cellRight}>Rateio Síndico</th>
-                      <th className={styles.cellRight}>Taxa extra</th>
-                      <th className={styles.cellRight}>Fundo reserva</th>
-                      <th className={styles.cellRight}>Gás</th>
-                      <th className={styles.cellRight}>Crédito</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {explainSummary.units.map((row) => (
-                      (() => {
-                        const displaySyndic =
-                          syndicValidation?.enabled
-                            ? (syndicValidation.expectedByUnit[row.id] ?? row.syndic)
-                            : row.syndic;
-                        const displayCredit =
-                          syndicValidation?.enabled
-                            ? row.base + displaySyndic + row.extra + row.reserve + row.gas
-                            : row.total;
-                        return (
-                      <tr key={row.id} className={styles.rowDivider}>
-                        <td className={styles.cellLeft}>{row.unitLabel}</td>
-                        <td className={styles.cellRight}>
-                          {typeof row.idealFraction === "number"
-                            ? row.idealFraction.toLocaleString("pt-BR", { minimumFractionDigits: 6, maximumFractionDigits: 7 })
-                            : "—"}
-                        </td>
-                        <td className={styles.cellRight}>{formatCentsToPtBr(row.base)}</td>
-                        <td className={styles.cellRight}>
-                          {formatCentsToPtBr(displaySyndic)}
-                        </td>
-                        <td className={styles.cellRight}>
-                          {formatCentsToPtBr(row.extra)}
-                          {row.extraIsLocal && <span className={styles.localFlag} title="Componente ausente no payload do backend">*</span>}
-                        </td>
-                        <td className={styles.cellRight}>
-                          {formatCentsToPtBr(row.reserve)}
-                          {row.reserveIsLocal && <span className={styles.localFlag} title="Componente ausente no payload do backend">*</span>}
-                        </td>
-                        <td className={styles.cellRight}>
-                          {formatCentsToPtBr(row.gas)}
-                          {row.gasIsLocal && <span className={styles.localFlag} title="Componente ausente no payload do backend">*</span>}
-                        </td>
-                        <td className={styles.cellStrong}>{formatCentsToPtBr(displayCredit)}</td>
-                      </tr>
-                        );
-                      })()
-                    ))}
-                    <tr className={styles.rowTotal}>
-                      <td className={styles.cellLeft}>Total</td>
-                      <td className={styles.cellRight}>100,00%</td>
-                      <td className={styles.cellRight}>{formatCentsToPtBr(explainSummary.componentMap.base)}</td>
-                      <td className={styles.cellRight}>
-                        {formatCentsToPtBr(
-                          syndicValidation?.enabled
-                            ? syndicValidation.expectedTotal
-                            : explainSummary.componentMap.syndic,
-                        )}
-                      </td>
-                      <td className={styles.cellRight}>{formatCentsToPtBr(explainSummary.componentMap.extra)}</td>
-                      <td className={styles.cellRight}>{formatCentsToPtBr(explainSummary.componentMap.reserve)}</td>
-                      <td className={styles.cellRight}>{formatCentsToPtBr(explainSummary.componentMap.gas)}</td>
-                      <td className={styles.cellRight}>
-                        {formatCentsToPtBr(
-                          typeof explainDisplayedCreditTotal === "number"
-                            ? explainDisplayedCreditTotal
-                            : explainSummary.unitsTotalCents,
-                        )}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div className={styles.statsGrid}>
-                <div className={styles.panel}>
-                  <p className={styles.statLabel}>Total backend</p>
-                  <p className={styles.statValue}>{formatCentsToPtBr(explainSummary.totalCents)}</p>
-                </div>
-                <div className={styles.panel}>
-                  <p className={styles.statLabel}>Soma por unidades</p>
-                  <p className={styles.statValue}>
-                    {formatCentsToPtBr(
-                      typeof explainDisplayedCreditTotal === "number"
-                        ? explainDisplayedCreditTotal
-                        : explainSummary.unitsTotalCents,
-                    )}
-                  </p>
-                  {typeof explainDisplayedCreditTotal === "number" &&
-                    Math.abs(explainDisplayedCreditTotal - explainSummary.unitsTotalCents) > 1 ? (
-                      <p className={styles.statNote}>
-                        A soma dos <code className={styles.statCode}>total</code> na resposta foi{" "}
-                        {formatCentsToPtBr(explainSummary.unitsTotalCents)}; o número acima é o da coluna Crédito
-                        (consistente com a regra síndico e componentes que recompôs no cliente).
-                      </p>
-                    ) : null}
-                </div>
-                <div className={styles.panel}>
-                  <p className={styles.statLabel}>Diferença de quadratura</p>
-                  <p className={styles.statValue}>
-                    {formatCentsToPtBr(
-                      typeof explainQuadraturaDifference === "number"
-                        ? explainQuadraturaDifference
-                        : explainSummary.explicitDifference,
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              <div className={styles.panel}>
-                <p className={styles.panelTitleMedium}>
-                  Comparação direta com o demonstrativo (objetivo x cálculo)
-                </p>
-                <div className={styles.compareInputs}>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={expectedTotalInput}
-                    onChange={(e) => setExpectedTotalInput(e.target.value)}
-                    placeholder="Objetivo total (R$)"
-                    className={styles.input}
-                  />
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={expectedBaseInput}
-                    onChange={(e) => setExpectedBaseInput(e.target.value)}
-                    placeholder="Objetivo base/despesas (R$)"
-                    className={styles.input}
-                  />
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={expectedSyndicInput}
-                    onChange={(e) => setExpectedSyndicInput(e.target.value)}
-                    placeholder="Objetivo p/ comparar só coluna síndico (≠ as 600 de partes iguais)"
-                    className={styles.input}
-                  />
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={expectedSyndicSharedInput}
-                    onChange={(e) => setExpectedSyndicSharedInput(e.target.value)}
-                    placeholder="Total rateio síndico dividido igual (padrão 600,00)"
-                    className={styles.input}
-                  />
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={expectedSyndicIndividualInput}
-                    onChange={(e) => setExpectedSyndicIndividualInput(e.target.value)}
-                    placeholder="Ajuste individual síndico (R$)"
-                    className={styles.input}
-                  />
-                  <input
-                    type="text"
-                    value={expectedSyndicIndividualUnit}
-                    onChange={(e) => setExpectedSyndicIndividualUnit(e.target.value)}
-                    placeholder="Unidade do ajuste (ex.: Apto 401)"
-                    className={styles.input}
-                  />
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={expectedExtraInput}
-                    onChange={(e) => setExpectedExtraInput(e.target.value)}
-                    placeholder="Objetivo taxa extra (R$)"
-                    className={styles.input}
-                  />
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={expectedReserveInput}
-                    onChange={(e) => setExpectedReserveInput(e.target.value)}
-                    placeholder="Objetivo fundo reserva (R$)"
-                    className={styles.input}
-                  />
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={expectedGasInput}
-                    onChange={(e) => setExpectedGasInput(e.target.value)}
-                    placeholder="Objetivo gás (R$)"
-                    className={styles.input}
-                  />
-                </div>
-                {syndicValidation && (
-                  <div
-                    className={`${styles.validationNotice} ${
-                      syndicValidation.blocking
-                        ? styles.validationError
-                        : syndicValidation.equalRuleDiffersFromBackend
-                          ? styles.validationInfo
-                          : styles.validationOk
-                    }`}
-                  >
-                    <p className={styles.emphasis}>{syndicValidation.message}</p>
-                    {syndicValidation.enabled && (
-                      <p>
-                        Compartilhado por unidade: {formatCentsToPtBr(Math.round(syndicValidation.perUnit))} | Total esperado
-                        coluna síndico: {formatCentsToPtBr(syndicValidation.expectedTotal)}
-                      </p>
-                    )}
-                    {syndicValidation.blocking && syndicValidation.mismatches.length > 0 && (
-                      <p>
-                        Unidades fora da regra:{" "}
-                        {syndicValidation.mismatches
-                          .slice(0, 5)
-                          .map((row) => row.unitLabel)
-                          .join(", ")}
-                      </p>
-                    )}
-                  </div>
-                )}
-                <div className={styles.tableScrollSm}>
-                  <table className={styles.table}>
-                    <thead className={styles.tableHead}>
-                      <tr>
-                        <th className={styles.cellLeft}>Componente</th>
-                        <th className={styles.cellRight}>Objetivo</th>
-                        <th className={styles.cellRight}>Calculado</th>
-                        <th className={styles.cellRight}>Diferença</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {[
-                        { label: "Total", expected: expectedCents.total, actual: explainSummary.totalCents },
-                        { label: "Despesas previstas", expected: expectedCents.base, actual: explainSummary.componentMap.base },
-                        {
-                          label: "Rateio Síndico",
-                          expected: expectedCents.syndic,
-                          actual:
-                            typeof explainSyndicComparableCents === "number"
-                              ? explainSyndicComparableCents
-                              : explainSummary.componentMap.syndic,
-                        },
-                        { label: "Taxa extra", expected: expectedCents.extra, actual: explainSummary.componentMap.extra },
-                        { label: "Fundo reserva", expected: expectedCents.reserve, actual: explainSummary.componentMap.reserve },
-                        { label: "Gás", expected: expectedCents.gas, actual: explainSummary.componentMap.gas },
-                      ].map((row) => {
-                        const delta =
-                          typeof row.expected === "number" && typeof row.actual === "number"
-                            ? row.actual - row.expected
-                            : null;
-                        return (
-                          <tr key={row.label} className={styles.rowDivider}>
-                            <td className={styles.cell}>{row.label}</td>
-                            <td className={styles.cellRight}>{formatCentsToPtBr(row.expected)}</td>
-                            <td className={styles.cellRight}>{formatCentsToPtBr(row.actual)}</td>
-                            <td className={styles.cellRight}>{formatCentsToPtBr(delta)}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-                <div className={styles.insightsPanel}>
-                  {aiInsights.map((line) => (
-                    <p key={line}>• {line}</p>
-                  ))}
-                </div>
-              </div>
-
-              <div className={styles.panel}>
-                <p className={styles.panelTitleMedium}>Ponto 4 explicado: avisos e não alocados</p>
-                {(explainSummary.warnings.length > 0 || explainSummary.unallocatedLines.length > 0) ? (
-                  <>
-                    {explainSummary.warnings.length > 0 && (
-                      <div className={styles.mbSection}>
-                        <p className={styles.warnHeading}>Warnings</p>
-                        {explainSummary.warnings.map((warning) => (
-                          <p key={warning} className={styles.warnItem}>• {warning}</p>
-                        ))}
-                      </div>
-                    )}
-                    {explainSummary.unallocatedLines.length > 0 && (
-                      <div>
-                        <p className={styles.errorHeading}>Linhas não alocadas</p>
-                        {explainSummary.unallocatedLines.slice(0, 8).map((line, index) => (
-                          <p key={index} className={styles.errorItem}>
-                            • {JSON.stringify(line)}
-                          </p>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <p className={styles.mutedText}>
-                    Nenhum aviso e nenhuma linha não alocada. Isso significa que o backend conseguiu imputar tudo em unidades/componentes.
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      </Modal>
+        isLoadingExplain={isLoadingExplain}
+        onRefresh={fetchGenerationExplain}
+        isGenerating={isGenerating}
+        onGenerate={generateWithAccountingCheck}
+        explainError={explainError}
+        explainSummary={explainSummary}
+        syndicValidation={syndicValidation}
+        explainDisplayedCreditTotal={explainDisplayedCreditTotal}
+        explainQuadraturaDifference={explainQuadraturaDifference}
+        explainSyndicComparableCents={explainSyndicComparableCents}
+        expectedCents={expectedCents}
+        aiInsights={aiInsights}
+        expectedInputs={expectedInputs}
+        onExpectedChange={handleExpectedChange}
+      />
 
       {!loading && (
-        <div className={styles.slipsPanel}>
-          <h3 className={styles.panelTitle}>
-            Boletos gerados (mês selecionado)
-          </h3>
-          {isLoadingSlips ? (
-            <p className={styles.mutedText}>Carregando boletos...</p>
-          ) : slipsGenerated.length === 0 ? (
-            <p className={styles.mutedText}>
-              Nenhum boleto listado ainda para este mês no frontend.
-            </p>
-          ) : (
-            <div className={styles.scroll}>
-              <table className={styles.tableLeft}>
-                <thead className={styles.tableHeadPlain}>
-                  <tr>
-                    <th className={styles.cell}>ID</th>
-                    <th className={styles.cell}>Unidade</th>
-                    <th className={styles.cell}>Valor</th>
-                    <th className={styles.cell}>Status</th>
-                    <th className={styles.cell}>Vencimento</th>
-                    <th className={styles.cell}>Pago em</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {slipsGenerated.map((row) => (
-                    <tr key={row.id} className={styles.rowDivider}>
-                      <td className={styles.cellMono}>{row.id}</td>
-                      <td className={styles.cell}>{row.residentUnitId ?? "—"}</td>
-                      <td className={styles.cell}>{formatSlipAmount(row.amount)}</td>
-                      <td className={styles.cell}>{row.status ?? "—"}</td>
-                      <td className={styles.cell}>{formatIsoDate(row.dueDate)}</td>
-                      <td className={styles.cell}>{formatIsoDate(row.paidAt)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {slipsError && (
-            <p className={styles.slipsError}>{slipsError}</p>
-          )}
-        </div>
+        <GeneratedSlipsPanel
+          slips={slipsGenerated}
+          isLoading={isLoadingSlips}
+          error={slipsError}
+        />
       )}
 
       <AddAccountModal
