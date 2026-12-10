@@ -1,0 +1,337 @@
+@use "../styles/mixins" as *;
+
+// --- Loading / error / not-found states -------------------------------------
+
+.centerScreen {
+  display: flex;
+  height: 100vh;
+  align-items: center;
+  justify-content: center;
+}
+
+.statusText {
+  color: #000000;
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.statusError {
+  color: var(--color-error-500);
+}
+
+// --- Page card ----------------------------------------------------------------
+
+.pageCard {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-gray-200);
+  background: var(--color-white);
+  padding: var(--space-5);
+
+  .dark & {
+    border-color: var(--color-gray-800);
+    background: rgb(255 255 255 / 0.03);
+  }
+
+  @include respond("lg") {
+    padding: var(--space-6);
+  }
+}
+
+.pageTitle {
+  margin-bottom: var(--space-5);
+  font-size: var(--font-size-lg);
+  line-height: var(--font-size-lg--line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  @include respond("lg") {
+    margin-bottom: 28px;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+// --- Cards -------------------------------------------------------------------
+
+.card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-lg);
+
+  .dark & {
+    border-color: var(--color-gray-800);
+  }
+
+  @include respond("lg") {
+    padding: var(--space-6);
+  }
+}
+
+// --- Identity header -----------------------------------------------------------
+
+.identityRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+
+  @include respond("xl") {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.identityMain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: var(--space-6);
+
+  @include respond("xl") {
+    flex-direction: row;
+  }
+}
+
+.avatarFrame {
+  width: 80px;
+  height: 80px;
+  overflow: hidden;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .dark & {
+    border-color: var(--color-gray-800);
+  }
+}
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatarIcon {
+  width: 100%;
+  height: 100%;
+  color: var(--color-gray-400);
+}
+
+.identityNameWrap {
+  order: 3;
+
+  @include respond("xl") {
+    order: 2;
+  }
+}
+
+.identityName {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-lg);
+  line-height: var(--font-size-lg--line);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  @include respond("xl") {
+    text-align: left;
+  }
+}
+
+.identityRoles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: center;
+
+  @include respond("xl") {
+    flex-direction: row;
+    gap: var(--space-3);
+    text-align: left;
+  }
+}
+
+.rolesText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+// --- Sections (personal info / unit info) --------------------------------------
+
+.sectionRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+
+  @include respond("lg") {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+
+.sectionTitle {
+  font-size: var(--font-size-lg);
+  line-height: var(--font-size-lg--line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  @include respond("lg") {
+    margin-bottom: var(--space-6);
+  }
+}
+
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+
+  @include respond("lg") {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+  }
+
+  @include respond("2xl") {
+    column-gap: 128px;
+  }
+}
+
+.fieldLabel {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.fieldValue {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+// --- Edit buttons ----------------------------------------------------------------
+
+.editBtn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-gray-300);
+  background: var(--color-white);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+  box-shadow: var(--shadow-xs);
+  transition-property: color, background-color, border-color;
+  transition-duration: var(--duration-fast);
+
+  &:hover {
+    background: var(--color-gray-50);
+    color: var(--color-gray-800);
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background: var(--color-gray-800);
+    color: var(--color-gray-400);
+
+    &:hover {
+      background: rgb(255 255 255 / 0.03);
+      color: var(--color-gray-200);
+    }
+  }
+
+  @include respond("lg") {
+    display: inline-flex;
+    width: auto;
+  }
+}
+
+.iconFill {
+  fill: currentColor;
+}
+
+// --- Notification recipients --------------------------------------------------------
+
+.spanAll {
+  @include respond("lg") {
+    grid-column: span 2 / span 2;
+  }
+}
+
+.recipientsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.recipientCard {
+  padding: var(--space-3);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.recipientLabel {
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.recipientValue {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
