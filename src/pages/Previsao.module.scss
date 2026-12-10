@@ -1,0 +1,326 @@
+@use "../styles/mixins" as *;
+
+// --- Tabs ----------------------------------------------------------------------
+
+.tabBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.tab {
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+}
+
+.tabActive {
+  background-color: var(--color-brand-500);
+  color: var(--color-white);
+}
+
+.tabInactive {
+  border: 1px solid var(--color-gray-300);
+  color: var(--color-gray-700);
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    color: var(--color-gray-300);
+  }
+}
+
+// --- Shared text -------------------------------------------------------------------
+
+.intro {
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.mutedText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-600);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.muted {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+}
+
+.mutedXs {
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-500);
+}
+
+.errorText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-error-600);
+
+  .dark & {
+    color: var(--color-error-400);
+  }
+}
+
+.mbBlock {
+  margin-bottom: var(--space-4);
+}
+
+// --- Year navigation ---------------------------------------------------------------
+
+.yearNav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.yearBtn {
+  border-radius: var(--radius-xs);
+  border: 1px solid currentColor;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+
+  .dark & {
+    border-color: var(--color-gray-700);
+  }
+}
+
+.yearValue {
+  font-weight: var(--font-weight-semibold);
+}
+
+// --- Memory table ----------------------------------------------------------------------
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  min-width: 100%;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+}
+
+.tableHeadRow {
+  border-bottom: 1px solid var(--color-gray-200);
+  text-align: left;
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  text-transform: uppercase;
+  color: var(--color-gray-500);
+
+  .dark & {
+    border-color: var(--color-gray-700);
+  }
+}
+
+.cell {
+  padding: var(--space-2);
+}
+
+.cellRight {
+  padding: var(--space-2);
+  text-align: right;
+}
+
+.cellMono {
+  padding: var(--space-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+}
+
+.rowDivider {
+  border-bottom: 1px solid var(--color-gray-100);
+
+  .dark & {
+    border-color: var(--color-gray-800);
+  }
+}
+
+// --- Forecast form ------------------------------------------------------------------------
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+
+  @include respond("md") {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+}
+
+.input {
+  height: 40px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-gray-300);
+  background: transparent;
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background-color: var(--color-gray-900);
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.btnPrimary {
+  border-radius: var(--radius-md);
+  background-color: var(--color-brand-500);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-white);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-brand-600);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+// --- Forecast result ------------------------------------------------------------------------
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.projectionBadge {
+  border-radius: var(--radius-full);
+  background-color: var(--color-warning-subtle);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-warning-text);
+
+  .dark & {
+    background-color: rgb(247 144 9 / 0.4);
+    color: var(--color-warning-200);
+  }
+}
+
+.totalValue {
+  font-size: var(--font-size-lg);
+  line-height: var(--font-size-lg--line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.tableScroll {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-gray-200);
+
+  .dark & {
+    border-color: var(--color-gray-700);
+  }
+}
+
+.tableHeadBg {
+  background-color: var(--color-gray-50);
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  text-transform: uppercase;
+
+  .dark & {
+    background-color: var(--color-gray-800);
+  }
+}
+
+.cellLeft {
+  padding: var(--space-3) var(--space-2);
+  text-align: left;
+}
+
+.cellLg {
+  padding: var(--space-3) var(--space-2);
+}
+
+.cellRightLg {
+  padding: var(--space-3) var(--space-2);
+  text-align: right;
+}
+
+.cellRightStrong {
+  padding: var(--space-3) var(--space-2);
+  text-align: right;
+  font-weight: var(--font-weight-medium);
+}
+
+.rowDividerTop {
+  border-top: 1px solid var(--color-gray-100);
+
+  .dark & {
+    border-color: var(--color-gray-800);
+  }
+}
+
+.subheading {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-semibold);
+}
+
+.linesList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-600);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.lineRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}

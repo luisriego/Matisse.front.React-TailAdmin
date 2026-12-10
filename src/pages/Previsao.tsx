@@ -12,6 +12,7 @@ import { frequencyOptionLabel } from "../utils/expectedExpenseDraft";
 import type { ExpectedExpenseRecord } from "../types/expectedExpenseApi";
 import type { ForecastPayload } from "../types/forecastApi";
 import { LAST_IMPORTED_STATEMENT_PERIOD_KEY } from "../utils/defaultAccountingMonth";
+import styles from "./Previsao.module.scss";
 
 type Tab = "memoria" | "previsao";
 
@@ -88,22 +89,18 @@ export default function Previsao() {
     return forecast.totals.boletoGrandTotalCents;
   }, [forecast]);
 
-  const inputCls =
-    "h-10 rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90";
 
   return (
     <>
       <PageMeta title="Previsão | Matisse" description="Memória de gastos e previsão mensal" />
       <PageBreadcrumb pageTitle="Previsão" />
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className={styles.tabBar}>
         <button
           type="button"
           onClick={() => setTab("previsao")}
-          className={`rounded-lg px-4 py-2 text-sm font-medium ${
-            tab === "previsao"
-              ? "bg-brand-500 text-white"
-              : "border border-gray-300 text-gray-700 dark:border-gray-700 dark:text-gray-300"
+          className={`${styles.tab} ${
+            tab === "previsao" ? styles.tabActive : styles.tabInactive
           }`}
         >
           Previsão do mês
@@ -111,10 +108,8 @@ export default function Previsao() {
         <button
           type="button"
           onClick={() => setTab("memoria")}
-          className={`rounded-lg px-4 py-2 text-sm font-medium ${
-            tab === "memoria"
-              ? "bg-brand-500 text-white"
-              : "border border-gray-300 text-gray-700 dark:border-gray-700 dark:text-gray-300"
+          className={`${styles.tab} ${
+            tab === "memoria" ? styles.tabActive : styles.tabInactive
           }`}
         >
           Memória de gastos esperados
@@ -123,56 +118,56 @@ export default function Previsao() {
 
       {tab === "memoria" && (
         <ComponentCard title="Memória de gastos esperados">
-          <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">
+          <p className={styles.intro}>
             Actualizada pela conciliação OFX (gastos marcados como esperados). Só leitura — a edição
             continua nos gastos recurrentes ou na próxima conciliação.
           </p>
-          <div className="mb-4 flex items-center gap-2">
+          <div className={styles.yearNav}>
             <button
               type="button"
               onClick={() => setYear((y) => y - 1)}
-              className="rounded border px-2 py-1 text-sm dark:border-gray-700"
+              className={styles.yearBtn}
             >
               ‹
             </button>
-            <span className="font-semibold">{year}</span>
+            <span className={styles.yearValue}>{year}</span>
             <button
               type="button"
               onClick={() => setYear((y) => y + 1)}
-              className="rounded border px-2 py-1 text-sm dark:border-gray-700"
+              className={styles.yearBtn}
             >
               ›
             </button>
           </div>
-          {memoriaLoading && <p className="text-sm text-gray-500">A carregar…</p>}
+          {memoriaLoading && <p className={styles.muted}>A carregar…</p>}
           {memoriaError && (
-            <p className="text-sm text-red-600 dark:text-red-400">{memoriaError}</p>
+            <p className={styles.errorText}>{memoriaError}</p>
           )}
           {!memoriaLoading && !memoriaError && memoria.length === 0 && (
-            <p className="text-sm text-gray-500">Nenhuma memória activa para {year}.</p>
+            <p className={styles.muted}>Nenhuma memória activa para {year}.</p>
           )}
           {memoria.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="min-w-full text-sm">
+            <div className={styles.scroll}>
+              <table className={styles.table}>
                 <thead>
-                  <tr className="border-b border-gray-200 text-left text-xs uppercase text-gray-500 dark:border-gray-700">
-                    <th className="px-2 py-2">Nome</th>
-                    <th className="px-2 py-2">Tipo</th>
-                    <th className="px-2 py-2">Freq.</th>
-                    <th className="px-2 py-2">Fixo/Var.</th>
-                    <th className="px-2 py-2 text-right">Último valor</th>
-                    <th className="px-2 py-2">Último mês conc.</th>
+                  <tr className={styles.tableHeadRow}>
+                    <th className={styles.cell}>Nome</th>
+                    <th className={styles.cell}>Tipo</th>
+                    <th className={styles.cell}>Freq.</th>
+                    <th className={styles.cell}>Fixo/Var.</th>
+                    <th className={styles.cellRight}>Último valor</th>
+                    <th className={styles.cell}>Último mês conc.</th>
                   </tr>
                 </thead>
                 <tbody>
                   {memoria.map((row) => (
-                    <tr key={row.id} className="border-b border-gray-100 dark:border-gray-800">
-                      <td className="px-2 py-2">{row.displayName}</td>
-                      <td className="px-2 py-2 font-mono text-xs">{row.expenseTypeCode}</td>
-                      <td className="px-2 py-2">{frequencyOptionLabel(row.frequency)}</td>
-                      <td className="px-2 py-2">{row.amountKind}</td>
-                      <td className="px-2 py-2 text-right">{formatCentsPtBr(row.lastAmountCents)}</td>
-                      <td className="px-2 py-2">{row.lastReconciledMonth ?? "—"}</td>
+                    <tr key={row.id} className={styles.rowDivider}>
+                      <td className={styles.cell}>{row.displayName}</td>
+                      <td className={styles.cellMono}>{row.expenseTypeCode}</td>
+                      <td className={styles.cell}>{frequencyOptionLabel(row.frequency)}</td>
+                      <td className={styles.cell}>{row.amountKind}</td>
+                      <td className={styles.cellRight}>{formatCentsPtBr(row.lastAmountCents)}</td>
+                      <td className={styles.cell}>{row.lastReconciledMonth ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -184,27 +179,27 @@ export default function Previsao() {
 
       {tab === "previsao" && (
         <ComponentCard title="Previsão do mês seguinte">
-          <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">
+          <p className={styles.intro}>
             Projeção do que se espera cobrar — não contabiliza como gasto ou ingresso real.
           </p>
 
-          <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className={styles.formGrid}>
             <div>
-              <label className="mb-1 block text-sm font-medium">Mês objetivo (previsão)</label>
+              <label className={styles.label}>Mês objetivo (previsão)</label>
               <input
                 type="month"
                 value={targetMonth}
                 onChange={(e) => setTargetMonth(e.target.value)}
-                className={inputCls}
+                className={styles.input}
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium">Mês de conciliação de referência</label>
+              <label className={styles.label}>Mês de conciliação de referência</label>
               <input
                 type="month"
                 value={reconciliationMonth}
                 onChange={(e) => setReconciliationMonth(e.target.value)}
-                className={inputCls}
+                className={styles.input}
               />
             </div>
           </div>
@@ -213,54 +208,54 @@ export default function Previsao() {
             type="button"
             onClick={() => void loadForecast()}
             disabled={forecastLoading}
-            className="mb-4 rounded-lg bg-brand-500 px-4 py-2 text-sm text-white hover:bg-brand-600 disabled:opacity-50"
+            className={`${styles.mbBlock} ${styles.btnPrimary}`}
           >
             {forecastLoading ? "A carregar…" : "Actualizar previsão"}
           </button>
 
           {forecastError && (
-            <p className="mb-4 text-sm text-red-600 dark:text-red-400">{forecastError}</p>
+            <p className={`${styles.mbBlock} ${styles.errorText}`}>{forecastError}</p>
           )}
 
           {forecast && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+            <div className={styles.stack}>
+              <div className={styles.badgeRow}>
+                <span className={styles.projectionBadge}>
                   Projeção — não contabiliza
                 </span>
                 {forecast.isProjectionOnly && (
-                  <span className="text-xs text-gray-500">isProjectionOnly: true</span>
+                  <span className={styles.mutedXs}>isProjectionOnly: true</span>
                 )}
               </div>
 
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <p className={styles.mutedText}>
                 Previsão para <strong>{monthLabelYm(forecast.targetMonth)}</strong>, com base na
                 conciliação de <strong>{monthLabelYm(forecast.reconciliationMonth)}</strong>.
                 {forecast.dueDate ? ` Vencimento: ${forecast.dueDate}.` : null}
               </p>
 
               {forecastTotal !== null && (
-                <p className="text-lg font-semibold text-gray-800 dark:text-white/90">
+                <p className={styles.totalValue}>
                   Total boletos (projectado): {formatCentsPtBr(forecastTotal)}
                 </p>
               )}
 
               {forecast.units.length > 0 && (
-                <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
-                  <table className="min-w-full text-sm">
-                    <thead className="bg-gray-50 text-xs uppercase dark:bg-gray-800">
+                <div className={styles.tableScroll}>
+                  <table className={styles.table}>
+                    <thead className={styles.tableHeadBg}>
                       <tr>
-                        <th className="px-3 py-2 text-left">Unidade</th>
-                        <th className="px-3 py-2 text-right">Gás</th>
-                        <th className="px-3 py-2 text-right">Total</th>
+                        <th className={styles.cellLeft}>Unidade</th>
+                        <th className={styles.cellRightLg}>Gás</th>
+                        <th className={styles.cellRightLg}>Total</th>
                       </tr>
                     </thead>
                     <tbody>
                       {forecast.units.map((u) => (
-                        <tr key={u.unit} className="border-t border-gray-100 dark:border-gray-800">
-                          <td className="px-3 py-2">{u.unit}</td>
-                          <td className="px-3 py-2 text-right">{formatCentsPtBr(u.gasCents)}</td>
-                          <td className="px-3 py-2 text-right font-medium">
+                        <tr key={u.unit} className={styles.rowDividerTop}>
+                          <td className={styles.cellLg}>{u.unit}</td>
+                          <td className={styles.cellRightLg}>{formatCentsPtBr(u.gasCents)}</td>
+                          <td className={styles.cellRightStrong}>
                             {formatCentsPtBr(u.totalCents)}
                           </td>
                         </tr>
@@ -272,10 +267,10 @@ export default function Previsao() {
 
               {forecast.expectedExpenseLines && forecast.expectedExpenseLines.length > 0 && (
                 <div>
-                  <h4 className="mb-2 text-sm font-semibold">Despesas esperadas (condomínio)</h4>
-                  <ul className="space-y-1 text-sm text-gray-600 dark:text-gray-400">
+                  <h4 className={styles.subheading}>Despesas esperadas (condomínio)</h4>
+                  <ul className={styles.linesList}>
                     {forecast.expectedExpenseLines.map((line, idx) => (
-                      <li key={idx} className="flex justify-between gap-4">
+                      <li key={idx} className={styles.lineRow}>
                         <span>{line.displayName ?? "—"}</span>
                         <span>{formatCentsPtBr(line.amountCents as number | undefined)}</span>
                       </li>
@@ -285,7 +280,7 @@ export default function Previsao() {
               )}
 
               {forecast.gas && (
-                <p className="text-xs text-gray-500">
+                <p className={styles.mutedXs}>
                   Gás: consumo {forecast.gas.consumptionCalendarMonth} · total{" "}
                   {formatCentsPtBr(forecast.gas.totalCents)}
                 </p>
