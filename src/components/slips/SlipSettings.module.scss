@@ -1,0 +1,61 @@
+@use "../../styles/mixins" as *;
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mutedXs {
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.hintStrong {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-300);
+  }
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-300);
+  }
+}
+
+.input {
+  height: 36px;
+  width: 100%;
+  appearance: none;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  box-shadow: var(--shadow-xs);
+
+  &:focus {
+    @include focus-ring;
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background-color: var(--color-gray-900);
+  }
+}

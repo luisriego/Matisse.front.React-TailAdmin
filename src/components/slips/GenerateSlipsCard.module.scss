@@ -1,0 +1,63 @@
+@use "../../styles/mixins" as *;
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-6);
+}
+
+.flexGrow {
+  flex-grow: 1;
+}
+
+.alertsWrap {
+  margin-bottom: var(--space-4);
+}
+
+.btnGenerate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-brand-500);
+  box-shadow: var(--shadow-xs);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-white);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-brand-600);
+  }
+
+  &:disabled {
+    background-color: var(--color-brand-300);
+  }
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  margin-left: -4px;
+  margin-right: var(--space-3);
+  color: var(--color-white);
+  animation: spin 1s linear infinite;
+}
+
+.ringTrack {
+  opacity: 0.25;
+}
+
+.ringPath {
+  opacity: 0.75;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
