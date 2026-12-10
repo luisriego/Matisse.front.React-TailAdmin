@@ -1,0 +1,595 @@
+@use "../../styles/mixins" as *;
+
+// Bank statement import modal — upload + review steps.
+// Semantic status tokens switch palettes in dark mode via styles/_themes.scss.
+
+// --- Layout ------------------------------------------------------------------
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.stackSm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.introText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-600);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.mutedXs {
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.loadingText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+}
+
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-300);
+  }
+}
+
+.sectionTitle {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+}
+
+// --- Upload step -------------------------------------------------------------
+
+.fileInput {
+  display: block;
+  width: 100%;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+
+  &::file-selector-button {
+    margin-right: var(--space-3);
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-brand-50);
+    padding: var(--space-2) var(--space-4);
+    font: inherit;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-brand-700);
+    transition: background-color var(--duration-fast) var(--ease-standard);
+
+    &:hover {
+      background-color: var(--color-brand-100);
+    }
+  }
+
+  .dark & {
+    &::file-selector-button {
+      background-color: rgb(70 95 255 / 0.15);
+      color: var(--color-brand-300);
+
+      &:hover {
+        background-color: rgb(70 95 255 / 0.25);
+      }
+    }
+  }
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  border-top: 1px solid var(--color-gray-100);
+  padding-top: var(--space-4);
+
+  .dark & {
+    border-top-color: var(--color-gray-800);
+  }
+}
+
+.formActionsEnd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  border-top: 1px solid var(--color-gray-100);
+  padding-top: var(--space-4);
+
+  .dark & {
+    border-top-color: var(--color-gray-800);
+  }
+}
+
+// --- Buttons -------------------------------------------------------------------
+
+@mixin btnBase {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  padding: 10px var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.btnSecondary {
+  @include btnBase;
+  border: 1px solid var(--color-gray-300);
+  background-color: var(--color-white);
+  color: var(--color-gray-700);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-gray-50);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  .dark & {
+    border-color: var(--color-gray-600);
+    background-color: var(--color-gray-800);
+    color: var(--color-gray-300);
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-gray-700);
+    }
+  }
+}
+
+.btnPrimary {
+  @include btnBase;
+  background-color: var(--color-brand-500);
+  color: var(--color-white);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-brand-600);
+  }
+
+  &:disabled {
+    background-color: var(--color-brand-300);
+  }
+}
+
+// --- Feedback ------------------------------------------------------------------
+
+.errorText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-error-text);
+}
+
+.errorDetails {
+  white-space: pre-wrap;
+  word-break: break-word;
+  border: 1px solid var(--color-error-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-error-subtle);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: var(--color-error-text);
+}
+
+.infoText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-info-text);
+}
+
+.successText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-success-text);
+}
+
+.warningBanner {
+  border: 1px solid var(--color-warning-200);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-warning-subtle);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-warning-text);
+
+  .dark & {
+    border-color: rgb(247 144 9 / 0.4);
+  }
+}
+
+.warningText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-warning-text);
+}
+
+// --- Review tables ---------------------------------------------------------------
+
+.tableScroll {
+  max-height: min(40vh, 320px);
+  overflow: auto;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-sm);
+
+  .dark & {
+    border-color: var(--color-gray-700);
+  }
+}
+
+.table {
+  min-width: 100%;
+  text-align: left;
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  border-collapse: collapse;
+
+  > thead {
+    border-bottom: 1px solid var(--color-gray-200);
+
+    .dark & {
+      border-bottom-color: var(--color-gray-700);
+    }
+  }
+}
+
+.tableHead {
+  position: sticky;
+  top: 0;
+  background-color: var(--color-gray-50);
+
+  .dark & {
+    background-color: rgb(29 41 57 / 0.9);
+  }
+}
+
+.th {
+  padding: var(--space-2);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-300);
+  }
+}
+
+.tbody {
+  > tr:not(:first-child) {
+    border-top: 1px solid var(--color-gray-100);
+
+    .dark & {
+      border-top-color: var(--color-gray-800);
+    }
+  }
+}
+
+.rowTop {
+  vertical-align: top;
+}
+
+.rowBundle {
+  vertical-align: top;
+  background-color: rgb(236 243 255 / 0.3);
+
+  .dark & {
+    background-color: rgb(22 25 80 / 0.15);
+  }
+}
+
+.rowYield {
+  border-left: 4px solid rgb(194 214 255 / 0.8);
+  background-color: rgb(249 250 251 / 0.9);
+  font-size: 11px;
+
+  .dark & {
+    border-left-color: var(--color-brand-700);
+    background-color: rgb(16 24 40 / 0.5);
+  }
+}
+
+.td {
+  padding: var(--space-2);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.tdAmount {
+  white-space: nowrap;
+  padding: var(--space-2);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.tdTight {
+  padding: var(--space-1);
+  vertical-align: top;
+}
+
+.tdPlain {
+  padding: var(--space-1);
+}
+
+.tdMuted {
+  white-space: nowrap;
+  padding: var(--space-2);
+  color: var(--color-gray-600);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.tdNowrap {
+  white-space: nowrap;
+  padding: var(--space-2);
+}
+
+.tdYieldMemo {
+  padding: 6px var(--space-2) 6px 40px;
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-300);
+  }
+}
+
+.tdYieldAmount {
+  white-space: nowrap;
+  padding: 6px var(--space-2);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.8);
+  }
+}
+
+.tdYieldDate {
+  white-space: nowrap;
+  padding: 6px var(--space-2);
+  color: var(--color-gray-600);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.tdYieldNote {
+  padding: 6px var(--space-2);
+  color: var(--color-gray-400);
+
+  .dark & {
+    color: var(--color-gray-500);
+  }
+}
+
+.memoFlex {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.memoFlexWide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.memoClamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-width: 0;
+  flex: 1 1 0%;
+  overflow: hidden;
+}
+
+.memoClamp3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.bundleText {
+  min-width: 0;
+  flex: 1 1 0%;
+}
+
+.bundleTitle {
+  font-weight: var(--font-weight-medium);
+}
+
+.bundleCount {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.reviewBadge {
+  flex-shrink: 0;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-warning-100);
+  padding: 2px var(--space-1);
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: var(--color-warning-900);
+
+  .dark & {
+    background-color: rgb(247 144 9 / 0.2);
+    color: var(--color-warning-200);
+  }
+}
+
+.reviewBadgeInline {
+  display: inline-block;
+  margin-top: var(--space-1);
+}
+
+.linkedBadge {
+  display: inline-block;
+  max-width: 112px;
+  font-size: 10px;
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.forecastCell {
+  display: flex;
+  min-width: 120px;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.expandBtn {
+  display: inline-flex;
+  height: 28px;
+  width: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-white);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  color: var(--color-gray-700);
+
+  &:hover {
+    background-color: var(--color-gray-50);
+  }
+
+  .dark & {
+    border-color: var(--color-gray-600);
+    background-color: var(--color-gray-900);
+    color: var(--color-gray-200);
+  }
+}
+
+// --- Selects ----------------------------------------------------------------------
+
+.selectFreq {
+  height: 32px;
+  width: 100%;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  padding: 0 var(--space-1);
+  font-size: 11px;
+
+  .dark & {
+    border-color: var(--color-gray-600);
+    background-color: var(--color-gray-900);
+  }
+}
+
+.selectAmount {
+  height: 28px;
+  width: 100%;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-gray-50);
+  padding: 0 var(--space-1);
+  font-size: 10px;
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background-color: var(--color-gray-800);
+  }
+}
+
+.selectKind {
+  height: 36px;
+  max-width: 176px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+
+  .dark & {
+    border-color: var(--color-gray-600);
+    background-color: var(--color-gray-900);
+  }
+}
+
+.selectCatalog {
+  height: 36px;
+  width: 144px;
+  max-width: 160px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+
+  .dark & {
+    border-color: var(--color-gray-600);
+    background-color: var(--color-gray-900);
+  }
+}

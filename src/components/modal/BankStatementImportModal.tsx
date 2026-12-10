@@ -17,6 +17,7 @@ import {
 } from "../../utils/ofxMatchingContext";
 import { LAST_IMPORTED_STATEMENT_PERIOD_KEY } from "../../utils/defaultAccountingMonth";
 import DatePicker from "../form/date-picker";
+import styles from "./BankStatementImportModal.module.scss";
 import { formatDateYYYYMMDDLocal } from "../../utils/moneyParsing";
 import { hasLocalBusinessSetupComplete } from "../../utils/setupApi";
 import { partitionCreditsForBundleView } from "../../utils/ofxBankYieldMemo";
@@ -881,51 +882,51 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={modalTitle} width={modalWidth}>
       {step === "upload" && (
-        <form onSubmit={handleIngest} className="space-y-4">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+        <form onSubmit={handleIngest} className={styles.stack}>
+          <p className={styles.introText}>
             <strong>Passo 1:</strong> envie o ficheiro <strong>OFX</strong>. O servidor devolve uma
             pré-visualização com <strong>débitos (despesas)</strong> e <strong>créditos (ingressos)</strong>.
             No <strong>passo 2</strong>, confirma o que deseja gravar.
           </p>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label className={styles.label}>
               Ficheiro
             </label>
             <input
               type="file"
               accept=".ofx,.qfx,application/x-ofx,text/xml,application/xml"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-brand-100 dark:text-gray-400 dark:file:bg-brand-500/15 dark:file:text-brand-300"
+              className={styles.fileInput}
             />
           </div>
           {error && (
-            <div className="space-y-2" role="alert">
-              <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+            <div className={styles.stackSm} role="alert">
+              <p className={styles.errorText}>{error}</p>
               {errorDetails && (
-                <pre className="max-h-48 overflow-auto rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900 whitespace-pre-wrap break-words dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-100">
+                <pre className={styles.errorDetails}>
                   {errorDetails}
                 </pre>
               )}
             </div>
           )}
           {info && (
-            <p className="text-sm text-blue-700 dark:text-blue-300" role="status">
+            <p className={styles.infoText} role="status">
               {info}
             </p>
           )}
-          <div className="flex justify-end gap-2 border-t border-gray-100 pt-4 dark:border-gray-800">
+          <div className={styles.formActions}>
             <button
               type="button"
               onClick={onClose}
               disabled={loadingIngest}
-              className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+              className={styles.btnSecondary}
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loadingIngest}
-              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300"
+              className={styles.btnPrimary}
             >
               {loadingIngest ? "A processar…" : "Gerar pré-visualização"}
             </button>
@@ -934,15 +935,15 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
       )}
 
       {step === "review" && (
-        <div className="space-y-4">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+        <div className={styles.stack}>
+          <p className={styles.introText}>
             <strong>Passo 2:</strong> confira débitos e créditos. Em <strong>Previsão</strong>, escolha se o
             gasto alimenta a memória (mensal, bimestral, etc.) ou fica <strong>pontual</strong> — ex. jardinagem
             costuma ser bimestral, não mensal. Créditos de liquidação de boletos:{" "}
             <strong>Liquidação de boletos</strong>; juros, rendimentos ou estornos: <strong>Outro</strong> e tipo
             de ingresso.
           </p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className={styles.mutedXs}>
             Mês de cobro bancário: <strong>{formatYearMonthLabel(bankSettlementPeriod ?? "")}</strong>{" "}
             (derivado de <code>postedAt</code>). Mês conciliado:{" "}
             <strong>{formatYearMonthLabel(previewSettlementMonth)}</strong> (campo{" "}
@@ -950,21 +951,21 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
           </p>
 
           {catalogLoading && (
-            <p className="text-sm text-gray-500">A carregar tipos, contas e tipos de ingresso…</p>
+            <p className={styles.loadingText}>A carregar tipos, contas e tipos de ingresso…</p>
           )}
 
           {error && (
-            <div className="space-y-2" role="alert">
-              <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+            <div className={styles.stackSm} role="alert">
+              <p className={styles.errorText}>{error}</p>
               {errorDetails && (
-                <pre className="max-h-48 overflow-auto rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900 whitespace-pre-wrap break-words dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-100">
+                <pre className={styles.errorDetails}>
                   {errorDetails}
                 </pre>
               )}
             </div>
           )}
           {info && (
-            <p className="text-sm text-green-600 dark:text-green-400" role="status">
+            <p className={styles.successText} role="status">
               {info}
             </p>
           )}
@@ -972,10 +973,10 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
           {matchingContext &&
             !catalogLoading &&
             (matchingContext.windowStartDate || matchingContext.windowEndDate) && (
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className={styles.mutedXs}>
                 Janela de matching (servidor, até{" "}
                 {matchingContext.historyWindowMonths ?? 12} meses):{" "}
-                <span className="font-mono">
+                <span className={styles.mono}>
                   {matchingContext.windowStartDate ?? "?"} — {matchingContext.windowEndDate ?? "?"}
                 </span>
                 . Não usa o mês do calendário da UI como referência.
@@ -984,7 +985,7 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
 
           {matchingContext && !catalogLoading && matchingContext.manualDebitClassificationExpected && (
             <div
-              className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/25 dark:text-amber-100"
+              className={styles.warningBanner}
               role="status"
             >
               <strong>Débitos:</strong> neste condomínio não há histórico SQL de memos na janela nem
@@ -998,7 +999,7 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
             creditDrafts.length > 0 &&
             matchingContext.creditSqlHistoryAvailable === false && (
               <div
-                className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/25 dark:text-amber-100"
+                className={styles.warningBanner}
                 role="status"
               >
                 <strong>Créditos:</strong> pouco ou nenhum histórico de ingressos com descrição na
@@ -1010,7 +1011,7 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
             expenseDrafts.length > 0 &&
             expenseTypes.length === 0 &&
             accounts.length === 0 && (
-              <p className="text-sm text-amber-700 dark:text-amber-400">
+              <p className={styles.warningText}>
                 Não foram encontrados tipos de despesa nem contas. Verifique a API ou permissões.
               </p>
             )}
@@ -1019,7 +1020,7 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
             creditDrafts.length > 0 &&
             needsIncomeTypes &&
             incomeTypes.length === 0 && (
-              <p className="text-sm text-amber-700 dark:text-amber-400">
+              <p className={styles.warningText}>
                 Não foram encontrados tipos de ingresso. Verifique a API ou permissões.
               </p>
             )}
@@ -1027,36 +1028,36 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
           {!catalogLoading &&
             expenseDrafts.length > 0 &&
             (expenseTypes.length > 0 || accounts.length > 0) && (
-            <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-gray-800 dark:text-white/90">Débitos (despesas)</h4>
-              <div className="max-h-[min(40vh,20rem)] overflow-auto rounded-lg border border-gray-200 dark:border-gray-700">
-              <table className="min-w-full divide-y divide-gray-200 text-left text-xs dark:divide-gray-700">
-                <thead className="sticky top-0 bg-gray-50 dark:bg-gray-800/90">
+            <div className={styles.stackSm}>
+              <h4 className={styles.sectionTitle}>Débitos (despesas)</h4>
+              <div className={styles.tableScroll}>
+              <table className={styles.table}>
+                <thead className={styles.tableHead}>
                   <tr>
-                    <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300" title="Memória de previsão">
+                    <th className={styles.th} title="Memória de previsão">
                       Previsão
                     </th>
-                    <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300">Memo</th>
-                    <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300">Valor</th>
-                    <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300">Data</th>
-                    <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300">Tipo</th>
-                    <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300">Conta</th>
-                    <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300">Venc.</th>
+                    <th className={styles.th}>Memo</th>
+                    <th className={styles.th}>Valor</th>
+                    <th className={styles.th}>Data</th>
+                    <th className={styles.th}>Tipo</th>
+                    <th className={styles.th}>Conta</th>
+                    <th className={styles.th}>Venc.</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                <tbody className={styles.tbody}>
                   {expenseDrafts.map((d, i) => (
-                    <tr key={d.fitId} className="align-top">
-                      <td className="px-1 py-1 align-top">
+                    <tr key={d.fitId} className={styles.rowTop}>
+                      <td className={styles.tdTight}>
                         {d.expectedExpenseEdit?.recurringExpenseId && !d.expectedExpenseEdit.createOrUpdate ? (
                           <span
-                            className="inline-block max-w-[7rem] text-[10px] text-gray-500 dark:text-gray-400"
+                            className={styles.linkedBadge}
                             title="Memória existente — frequência vem do servidor"
                           >
                             Memória ligada
                           </span>
                         ) : (
-                          <div className="flex min-w-[7.5rem] flex-col gap-1">
+                          <div className={styles.forecastCell}>
                             <select
                               value={resolveFrequencyFromDraft(d)}
                               onChange={(e) => {
@@ -1070,7 +1071,7 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
                                   ),
                                 );
                               }}
-                              className="h-8 w-full rounded-lg border border-gray-300 bg-white px-1 text-[11px] dark:border-gray-600 dark:bg-gray-900"
+                              className={styles.selectFreq}
                               title="Com que frequência este gasto entra na previsão?"
                             >
                               <option value="none">Pontual</option>
@@ -1094,7 +1095,7 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
                                     ),
                                   );
                                 }}
-                                className="h-7 w-full rounded border border-gray-200 bg-gray-50 px-1 text-[10px] dark:border-gray-700 dark:bg-gray-800"
+                                className={styles.selectAmount}
                               >
                                 <option value="variable">Variável</option>
                                 <option value="fixed">Fixo</option>
@@ -1103,14 +1104,14 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
                           </div>
                         )}
                       </td>
-                      <td className="px-2 py-2 text-gray-800 dark:text-white/90">
-                        <div className="flex flex-wrap items-start gap-1">
-                          <span className="line-clamp-2 min-w-0 flex-1" title={d.memo}>
+                      <td className={styles.td}>
+                        <div className={styles.memoFlex}>
+                          <span className={styles.memoClamp} title={d.memo}>
                             {d.memo}
                           </span>
                           {d.needsHumanReview ? (
                             <span
-                              className="shrink-0 rounded bg-amber-100 px-1 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-900 dark:bg-amber-500/20 dark:text-amber-200"
+                              className={styles.reviewBadge}
                               title="Pré-visualização com status needs_review — confira tipo, conta e valores antes de confirmar."
                             >
                               Revisar
@@ -1118,20 +1119,20 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
                           ) : null}
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-2 py-2 text-gray-800 dark:text-white/90">
+                      <td className={styles.tdAmount}>
                         {(d.amountInCents / 100).toLocaleString("pt-BR", {
                           style: "currency",
                           currency: "BRL",
                         })}
                       </td>
-                      <td className="whitespace-nowrap px-2 py-2 text-gray-600 dark:text-gray-400">
+                      <td className={styles.tdMuted}>
                         {d.postedAt}
                       </td>
-                      <td className="px-1 py-1">
+                      <td className={styles.tdPlain}>
                         <select
                           value={d.expenseTypeId}
                           onChange={(e) => updateExpenseDraft(i, { expenseTypeId: e.target.value })}
-                          className="h-9 w-36 max-w-[10rem] rounded-lg border border-gray-300 bg-white px-1 text-xs dark:border-gray-600 dark:bg-gray-900"
+                          className={styles.selectCatalog}
                         >
                           <option value="">— tipo —</option>
                           {sortCatalogByName(expenseTypes).map((t) => (
@@ -1141,11 +1142,11 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
                           ))}
                         </select>
                       </td>
-                      <td className="px-1 py-1">
+                      <td className={styles.tdPlain}>
                         <select
                           value={d.accountId}
                           onChange={(e) => updateExpenseDraft(i, { accountId: e.target.value })}
-                          className="h-9 w-36 max-w-[10rem] rounded-lg border border-gray-300 bg-white px-1 text-xs dark:border-gray-600 dark:bg-gray-900"
+                          className={styles.selectCatalog}
                         >
                           <option value="">— conta —</option>
                           {sortCatalogByName(accounts).map((a) => (
@@ -1155,7 +1156,7 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
                           ))}
                         </select>
                       </td>
-                      <td className="px-1 py-1">
+                      <td className={styles.tdPlain}>
                         <DatePicker
                           id={`ofx-expense-due-date-${d.fitId}`}
                           defaultDate={d.dueDate}
@@ -1178,44 +1179,44 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
           )}
 
           {!catalogLoading && creditDrafts.length > 0 && (
-            <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-gray-800 dark:text-white/90">Créditos (ingressos)</h4>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+            <div className={styles.stackSm}>
+              <h4 className={styles.sectionTitle}>Créditos (ingressos)</h4>
+              <p className={styles.mutedXs}>
                 Memos de rendimento / aplicação automática são mostrados num único grupo com{" "}
-                <span className="font-mono">+</span> para expandir. A gravação continua a enviar{" "}
+                <span className={styles.mono}>+</span> para expandir. A gravação continua a enviar{" "}
                 <strong>uma linha por movimento</strong> ao servidor.
               </p>
-              <div className="max-h-[min(40vh,20rem)] overflow-auto rounded-lg border border-gray-200 dark:border-gray-700">
-                <table className="min-w-full divide-y divide-gray-200 text-left text-xs dark:divide-gray-700">
-                  <thead className="sticky top-0 bg-gray-50 dark:bg-gray-800/90">
+              <div className={styles.tableScroll}>
+                <table className={styles.table}>
+                  <thead className={styles.tableHead}>
                     <tr>
-                      <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300">Memo</th>
-                      <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300">Valor</th>
-                      <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300">Data de cobro bancário</th>
-                      <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300">Mês de cobro</th>
-                      <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300">Mês conciliado</th>
-                      <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300">Classificação</th>
-                      <th className="px-2 py-2 font-medium text-gray-700 dark:text-gray-300">Tipo de ingresso</th>
+                      <th className={styles.th}>Memo</th>
+                      <th className={styles.th}>Valor</th>
+                      <th className={styles.th}>Data de cobro bancário</th>
+                      <th className={styles.th}>Mês de cobro</th>
+                      <th className={styles.th}>Mês conciliado</th>
+                      <th className={styles.th}>Classificação</th>
+                      <th className={styles.th}>Tipo de ingresso</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  <tbody className={styles.tbody}>
                     {creditTableRows.map((row) => {
                       if (row.kind === "single") {
                         const i = row.index;
                         const c = creditDrafts[i]!;
                         return (
-                      <tr key={c.fitId} className="align-top">
-                        <td className="px-2 py-2 text-gray-800 dark:text-white/90">
-                          <div className="flex flex-wrap items-start gap-1">
+                      <tr key={c.fitId} className={styles.rowTop}>
+                        <td className={styles.td}>
+                          <div className={styles.memoFlex}>
                             <span
-                              className="line-clamp-2 min-w-0 flex-1"
+                              className={styles.memoClamp}
                               title={c.classificationHint ?? c.memo}
                             >
                               {c.memo}
                             </span>
                             {c.needsHumanReview ? (
                               <span
-                                className="shrink-0 rounded bg-amber-100 px-1 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-900 dark:bg-amber-500/20 dark:text-amber-200"
+                                className={styles.reviewBadge}
                                 title="Pré-visualização com status needs_review — confira classificação e tipo de ingresso antes de confirmar."
                               >
                                 Revisar
@@ -1223,22 +1224,22 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
                             ) : null}
                           </div>
                         </td>
-                        <td className="whitespace-nowrap px-2 py-2 text-gray-800 dark:text-white/90">
+                        <td className={styles.tdAmount}>
                           {(c.amountInCents / 100).toLocaleString("pt-BR", {
                             style: "currency",
                             currency: "BRL",
                           })}
                         </td>
-                        <td className="whitespace-nowrap px-2 py-2 text-gray-600 dark:text-gray-400">
+                        <td className={styles.tdMuted}>
                           {c.postedAt}
                         </td>
-                        <td className="whitespace-nowrap px-2 py-2 text-gray-600 dark:text-gray-400">
+                        <td className={styles.tdMuted}>
                           {formatYearMonthLabel(toYearMonth(c.postedAt))}
                         </td>
-                        <td className="whitespace-nowrap px-2 py-2 text-gray-600 dark:text-gray-400">
+                        <td className={styles.tdMuted}>
                           {formatYearMonthLabel(c.settlementMonth.slice(0, 7))}
                         </td>
-                        <td className="px-1 py-1">
+                        <td className={styles.tdPlain}>
                           <select
                             value={c.creditKind}
                             onChange={(e) => {
@@ -1256,17 +1257,17 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
                                 incomeTypeId: guessed || c.incomeTypeId,
                               });
                             }}
-                            className="h-9 max-w-[11rem] rounded-lg border border-gray-300 bg-white px-1 text-xs dark:border-gray-600 dark:bg-gray-900"
+                            className={styles.selectKind}
                           >
                             <option value="boleto_settlement">Liquidação de boletos</option>
                             <option value="other">Outro (juros/rendimentos/estorno)</option>
                           </select>
                         </td>
-                        <td className="px-1 py-1">
+                        <td className={styles.tdPlain}>
                           <select
                             value={c.incomeTypeId}
                             onChange={(e) => updateCreditDraft(i, { incomeTypeId: e.target.value })}
-                            className="h-9 w-36 max-w-[10rem] rounded-lg border border-gray-300 bg-white px-1 text-xs dark:border-gray-600 dark:bg-gray-900"
+                            className={styles.selectCatalog}
                           >
                             <option value="">— tipo —</option>
                             {sortCatalogByName(incomeTypes).map((t) => (
@@ -1321,13 +1322,13 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
 
                       return (
                         <React.Fragment key={`bundle-${indices.join("-")}`}>
-                          <tr className="align-top bg-brand-50/30 dark:bg-brand-950/15">
-                            <td className="px-2 py-2 text-gray-800 dark:text-white/90">
-                              <div className="flex flex-wrap items-start gap-2">
+                          <tr className={`${styles.rowTop} ${styles.rowBundle}`}>
+                            <td className={styles.td}>
+                              <div className={styles.memoFlexWide}>
                                 <button
                                   type="button"
                                   onClick={() => setYieldBundleExpanded((v) => !v)}
-                                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-gray-300 bg-white text-sm font-semibold leading-none text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200"
+                                  className={styles.expandBtn}
                                   aria-expanded={yieldBundleExpanded}
                                   title={
                                     yieldBundleExpanded
@@ -1337,38 +1338,38 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
                                 >
                                   {yieldBundleExpanded ? "−" : "+"}
                                 </button>
-                                <div className="min-w-0 flex-1">
-                                  <div className="font-medium">
+                                <div className={styles.bundleText}>
+                                  <div className={styles.bundleTitle}>
                                     Rendimentos e aplicação automática
-                                    <span className="ml-1.5 font-normal text-gray-500 dark:text-gray-400">
+                                    <span className={styles.bundleCount}>
                                       ({lines.length}{" "}
                                       {lines.length === 1 ? "lançamento" : "lançamentos"})
                                     </span>
                                   </div>
                                   {anyReview ? (
-                                    <span className="mt-1 inline-block rounded bg-amber-100 px-1 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+                                    <span className={`${styles.reviewBadge} ${styles.reviewBadgeInline}`}>
                                       Revisar
                                     </span>
                                   ) : null}
                                 </div>
                               </div>
                             </td>
-                            <td className="whitespace-nowrap px-2 py-2 text-gray-800 dark:text-white/90">
+                            <td className={styles.tdAmount}>
                               {(totalCents / 100).toLocaleString("pt-BR", {
                                 style: "currency",
                                 currency: "BRL",
                               })}
                             </td>
-                            <td className="whitespace-nowrap px-2 py-2 text-gray-600 dark:text-gray-400">
+                            <td className={styles.tdMuted}>
                               {dateSpan}
                             </td>
-                            <td className="whitespace-nowrap px-2 py-2 text-gray-600 dark:text-gray-400">
+                            <td className={styles.tdMuted}>
                               {bankMonthSummary}
                             </td>
-                            <td className="whitespace-nowrap px-2 py-2 text-gray-600 dark:text-gray-400">
+                            <td className={styles.tdMuted}>
                               {concSummary}
                             </td>
-                            <td className="px-1 py-1">
+                            <td className={styles.tdPlain}>
                               <select
                                 value={rep.creditKind}
                                 onChange={(e) => {
@@ -1386,13 +1387,13 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
                                     incomeTypeId: guessed || rep.incomeTypeId,
                                   });
                                 }}
-                                className="h-9 max-w-[11rem] rounded-lg border border-gray-300 bg-white px-1 text-xs dark:border-gray-600 dark:bg-gray-900"
+                                className={styles.selectKind}
                               >
                                 <option value="boleto_settlement">Liquidação de boletos</option>
                                 <option value="other">Outro (juros/rendimentos/estorno)</option>
                               </select>
                             </td>
-                            <td className="px-1 py-1">
+                            <td className={styles.tdPlain}>
                               <select
                                 value={rep.incomeTypeId}
                                 onChange={(e) =>
@@ -1400,7 +1401,7 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
                                     incomeTypeId: e.target.value,
                                   })
                                 }
-                                className="h-9 w-36 max-w-[10rem] rounded-lg border border-gray-300 bg-white px-1 text-xs dark:border-gray-600 dark:bg-gray-900"
+                                className={styles.selectCatalog}
                               >
                                 <option value="">— tipo —</option>
                                 {sortCatalogByName(incomeTypes).map((t) => (
@@ -1417,23 +1418,23 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
                               return (
                                 <tr
                                   key={`yield-d-${l.fitId}`}
-                                  className="border-l-4 border-brand-200/80 bg-gray-50/90 text-[11px] dark:border-brand-700 dark:bg-gray-900/50"
+                                  className={styles.rowYield}
                                 >
-                                  <td className="px-2 py-1.5 pl-10 text-gray-700 dark:text-gray-300">
-                                    <span className="line-clamp-3" title={l.memo}>
+                                  <td className={styles.tdYieldMemo}>
+                                    <span className={styles.memoClamp3} title={l.memo}>
                                       {l.memo}
                                     </span>
                                   </td>
-                                  <td className="whitespace-nowrap px-2 py-1.5 text-gray-800 dark:text-white/80">
+                                  <td className={styles.tdYieldAmount}>
                                     {(l.amountInCents / 100).toLocaleString("pt-BR", {
                                       style: "currency",
                                       currency: "BRL",
                                     })}
                                   </td>
-                                  <td className="whitespace-nowrap px-2 py-1.5 text-gray-600 dark:text-gray-400">
+                                  <td className={styles.tdYieldDate}>
                                     {l.postedAt}
                                   </td>
-                                  <td colSpan={4} className="px-2 py-1.5 text-gray-400 dark:text-gray-500">
+                                  <td colSpan={4} className={styles.tdYieldNote}>
                                     Linha do extrato (classificação comum ao grupo)
                                   </td>
                                 </tr>
@@ -1448,12 +1449,12 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
             </div>
           )}
 
-          <div className="flex flex-wrap justify-end gap-2 border-t border-gray-100 pt-4 dark:border-gray-800">
+          <div className={styles.formActionsEnd}>
             <button
               type="button"
               onClick={goBackToUpload}
               disabled={loadingConfirm}
-              className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+              className={styles.btnSecondary}
             >
               Voltar
             </button>
@@ -1461,7 +1462,7 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={loadingConfirm}
-              className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+              className={styles.btnSecondary}
             >
               Cancelar
             </button>
@@ -1469,7 +1470,7 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
               type="button"
               onClick={() => void handleConfirm()}
               disabled={!canConfirm || loadingConfirm}
-              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300"
+              className={styles.btnPrimary}
             >
               {loadingConfirm
                 ? "A gravar…"
