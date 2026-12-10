@@ -12,6 +12,7 @@ import GasConsumptionCard from "../components/gas/GasConsumptionCard";
 import GenerateSlipsCard from "../components/slips/GenerateSlipsCard";
 import MonthlyExpensesTable from "../components/expenses/MonthlyExpensesTable";
 import FullScreenLoader from "../components/common/FullScreenLoader";
+import styles from "./Slips.module.scss";
 import { ExpenseType, ResidentUnit, Account, GasReading } from '../types';
 import { parseJsonResponseBody } from '../utils/safeJsonResponse';
 import {
@@ -1151,32 +1152,32 @@ const Slips: React.FC = () => {
       <PageBreadcrumb pageTitle="Boletos" />
 
       {pageError && (
-        <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400" role="alert">
-          <span className="font-medium">Erro!</span> {pageError}
+        <div className={styles.alertError} role="alert">
+          <span className={styles.emphasis}>Erro!</span> {pageError}
         </div>
       )}
 
       {success && (
-        <div className="p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 dark:bg-gray-800 dark:text-green-400" role="alert">
-          <span className="font-medium">Sucesso!</span> {success}
+        <div className={styles.alertSuccess} role="alert">
+          <span className={styles.emphasis}>Sucesso!</span> {success}
         </div>
       )}
 
 
       {!loading && (
-        <div className="space-y-6">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+        <div className={styles.stack}>
+          <p className={styles.intro}>
             Introduza as leituras de gás e os parâmetros do mês (taxa extra, fundo, síndico e preço do gás)
             antes de gerar boletos. Cada mês guarda os seus valores no servidor; meses sem alteração herdam o último definido.
           </p>
           {gasMonthMappingLabel && (
-            <div className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-800 dark:border-brand-800/60 dark:bg-brand-950/30 dark:text-brand-200">
+            <div className={styles.infoBanner}>
               {gasMonthMappingLabel}
             </div>
           )}
-          <div className="flex flex-wrap items-center justify-end gap-3">
+          <div className={styles.toolbar}>
             {isPeriodClosed && (
-              <span className="inline-flex items-center rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+              <span className={styles.periodClosedBadge}>
                 🔒 Período Fechado
               </span>
             )}
@@ -1184,19 +1185,19 @@ const Slips: React.FC = () => {
               type="button"
               onClick={handleClosePeriod}
               disabled={isClosingPeriod || isPeriodClosed}
-              className="inline-flex items-center justify-center rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-900 shadow-theme-xs hover:bg-amber-100 disabled:opacity-50 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-900/50"
+              className={styles.btnWarning}
             >
               {isClosingPeriod ? "A fechar período…" : "Fechar Período Contábil"}
             </button>
             <button
               type="button"
               onClick={handleOpenExplainModal}
-              className="inline-flex items-center justify-center rounded-lg border border-brand-300 bg-brand-50 px-4 py-2 text-sm text-brand-800 hover:bg-brand-100 dark:border-brand-700 dark:bg-brand-950/40 dark:text-brand-200 dark:hover:bg-brand-900/50"
+              className={styles.btnBrandOutline}
             >
               Validar cálculo sem persistir
             </button>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className={styles.cardsGrid}>
             <GenerateSlipsCard
               targetMonth={targetMonth}
               onMonthChange={handleMonthChange}
@@ -1204,10 +1205,10 @@ const Slips: React.FC = () => {
               loading={isGenerating}
               error={error}
               success={success}
-              className="lg:col-span-3 h-full"
+              className={styles.span3}
               isGenerationDisabled={isGenerationDisabled || !!pageError || accounts.length === 0}
             />
-            <div className="lg:col-span-3 h-full">
+            <div className={styles.span3}>
               <SlipSettings
                 targetMonthLabel={targetMonthLabel}
                 extraFee={extraFee}
@@ -1227,7 +1228,7 @@ const Slips: React.FC = () => {
               onOpenGasModal={handleOpenGasModal}
               previousPeriodLabel={gasTablePeriodLabels.previous}
               currentPeriodLabel={gasTablePeriodLabels.current}
-              className="lg:col-span-6 h-full"
+              className={styles.span6}
             />
           </div>
 
@@ -1257,16 +1258,16 @@ const Slips: React.FC = () => {
         closeOnBackdropClick={false}
         closeOnEscape={false}
       >
-        <div className="space-y-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">
-            Escolha o <strong className="text-gray-800 dark:text-white/90">mês de referência</strong>. Cada valor é a
+        <div className={styles.stackMd}>
+          <p className={styles.mutedText}>
+            Escolha o <strong className={styles.strongText}>mês de referência</strong>. Cada valor é a
             leitura do contador nesse mês. Só aparecem unidades sem registo nesse período. Pode gravar aqui, fechar sem
-            gravar ou ir a <strong className="text-gray-800 dark:text-white/90">Unidades residenciais</strong>.
+            gravar ou ir a <strong className={styles.strongText}>Unidades residenciais</strong>.
           </p>
           <div>
             <label
               htmlFor="baseline-gas-period-ym"
-              className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300"
+              className={styles.label}
             >
               Mês de referência do contador
             </label>
@@ -1278,25 +1279,25 @@ const Slips: React.FC = () => {
                 const v = e.target.value;
                 if (v) handleBaselinePeriodYmChange(v);
               }}
-              className="h-10 w-full max-w-[200px] rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+              className={`${styles.input} ${styles.inputMonth}`}
               disabled={savingBaselineGas}
             />
-            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p className={styles.hintXs}>
               Período selecionado:{" "}
-              <strong className="text-gray-700 dark:text-gray-200">{baselineHumanLabel}</strong>
+              <strong className={styles.strongMuted}>{baselineHumanLabel}</strong>
               {baselineMissingLoading ? " — a atualizar a lista…" : null}
             </p>
           </div>
           {unitsNeedingBaselineGas.length === 0 && !baselineMissingLoading ? (
-            <p className="text-sm text-gray-600 dark:text-gray-300">
+            <p className={styles.mutedText}>
               Nenhuma unidade carece de leitura neste mês. Escolha outro mês se pretender registar ou corrigir doutro
               período.
             </p>
           ) : null}
-          <div className="max-h-64 space-y-2 overflow-y-auto">
+          <div className={styles.scrollList}>
             {unitsNeedingBaselineGas.map((u) => (
-              <div key={u.id} className="grid grid-cols-[1fr_120px] items-center gap-3">
-                <span className="text-sm text-gray-700 dark:text-gray-200">{u.unit}</span>
+              <div key={u.id} className={styles.unitRow}>
+                <span className={styles.unitName}>{u.unit}</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -1305,26 +1306,26 @@ const Slips: React.FC = () => {
                     setBaselineGasInput((prev) => ({ ...prev, [u.id]: e.target.value }))
                   }
                   placeholder="m³"
-                  className="h-10 rounded-lg border border-gray-300 px-3 text-right text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                  className={`${styles.input} ${styles.inputRight}`}
                   disabled={savingBaselineGas}
                 />
               </div>
             ))}
           </div>
           {baselineGasError && (
-            <p className="text-sm text-red-600 dark:text-red-400">{baselineGasError}</p>
+            <p className={styles.errorText}>{baselineGasError}</p>
           )}
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            <strong className="font-medium text-gray-600 dark:text-gray-300">Fechar sem guardar:</strong> sai deste
+          <p className={styles.mutedXs}>
+            <strong className={styles.hintStrong}>Fechar sem guardar:</strong> sai deste
             assistente sem gravar; as unidades continuam sem leitura neste mês.{" "}
-            <strong className="font-medium text-gray-600 dark:text-gray-300">Não definir aqui:</strong> fecha e abre
+            <strong className={styles.hintStrong}>Não definir aqui:</strong> fecha e abre
             &quot;Unidades residenciais&quot; para registar o contador no formulário de cada unidade.
           </p>
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-3">
+          <div className={styles.modalActions}>
             <button
               type="button"
               onClick={handleDismissBaselineGasModal}
-              className="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+              className={styles.btnSecondary}
               disabled={savingBaselineGas}
             >
               Fechar sem guardar
@@ -1335,7 +1336,7 @@ const Slips: React.FC = () => {
                 handleDismissBaselineGasModal();
                 navigate("/unidades-residenciais");
               }}
-              className="inline-flex items-center justify-center rounded-lg border border-brand-300 bg-brand-50 px-4 py-2 text-sm text-brand-800 hover:bg-brand-100 dark:border-brand-700 dark:bg-brand-950/40 dark:text-brand-200 dark:hover:bg-brand-900/50"
+              className={styles.btnBrandOutline}
               disabled={savingBaselineGas}
             >
               Não definir aqui — abrir Unidades residenciais
@@ -1343,7 +1344,7 @@ const Slips: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleSaveBaselineGasReadings()}
-              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2 text-sm text-white hover:bg-brand-600 disabled:opacity-50"
+              className={styles.btnPrimary}
               disabled={
                 savingBaselineGas ||
                 baselineMissingLoading ||
@@ -1365,12 +1366,12 @@ const Slips: React.FC = () => {
         closeOnBackdropClick={false}
         closeOnEscape={false}
       >
-        <div className="space-y-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">
+        <div className={styles.stackMd}>
+          <p className={styles.mutedText}>
             O preço do gás ainda não está definido. Informe o valor por m³ para habilitar a geração de boletos.
           </p>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label className={styles.label}>
               Preço do m³ (R$)
             </label>
             <input
@@ -1379,18 +1380,18 @@ const Slips: React.FC = () => {
               value={gasPriceInput}
               onChange={(e) => setGasPriceInput(e.target.value)}
               placeholder="Ex.: 26,40"
-              className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm shadow-theme-xs focus:outline-hidden focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+              className={styles.inputLarge}
               disabled={savingGasPrice}
             />
           </div>
           {gasPriceModalError && (
-            <p className="text-sm text-red-600 dark:text-red-400">{gasPriceModalError}</p>
+            <p className={styles.errorText}>{gasPriceModalError}</p>
           )}
-          <div className="flex justify-end gap-3">
+          <div className={styles.modalActionsEnd}>
             <button
               type="button"
               onClick={() => setIsGasPriceModalOpen(false)}
-              className="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+              className={styles.btnSecondary}
               disabled={savingGasPrice}
             >
               Cancelar
@@ -1398,7 +1399,7 @@ const Slips: React.FC = () => {
             <button
               type="button"
               onClick={handleSaveGasPrice}
-              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2 text-sm text-white hover:bg-brand-600 disabled:opacity-50"
+              className={styles.btnPrimary}
               disabled={savingGasPrice}
             >
               {savingGasPrice ? "Guardando..." : "Guardar preço"}
@@ -1427,16 +1428,16 @@ const Slips: React.FC = () => {
         title="Validação de geração (sem persistir)"
         width="4xl"
       >
-        <div className="space-y-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">
+        <div className={styles.stackMd}>
+          <p className={styles.mutedText}>
             Esta análise não grava boletos. Use para validar quadratura, identificar linhas não alocadas e comparar com
             o demonstrativo antes de gerar.
           </p>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className={styles.toolbarWrap}>
             <button
               type="button"
               onClick={() => void fetchGenerationExplain()}
-              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2 text-sm text-white hover:bg-brand-600 disabled:opacity-50"
+              className={styles.btnPrimary}
               disabled={isLoadingExplain}
             >
               {isLoadingExplain ? "Analisando..." : "Atualizar análise"}
@@ -1444,47 +1445,47 @@ const Slips: React.FC = () => {
             <button
               type="button"
               onClick={() => void generateWithAccountingCheck()}
-              className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700 disabled:opacity-50"
+              className={styles.btnSuccess}
               disabled={isLoadingExplain || isGenerating || syndicValidation?.blocking === true}
             >
               {isGenerating ? "Gerando..." : "Gerar boletos agora"}
             </button>
             {explainSummary?.gasFromEventsCalendarMonth && (
-              <span className="text-xs text-gray-500 dark:text-gray-400">
+              <span className={styles.mutedXs}>
                 Gás carregado do calendário: {explainSummary.gasFromEventsCalendarMonth}
               </span>
             )}
           </div>
           {explainError && (
-            <p className="text-sm text-red-600 dark:text-red-400">{explainError}</p>
+            <p className={styles.errorText}>{explainError}</p>
           )}
           {explainSummary && (
-            <div className="space-y-4">
+            <div className={styles.stackMd}>
               {explainSummary.missingFromBackend.length > 0 && (
-                <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200">
-                  <p className="font-medium">Componentes não retornados pelo backend:</p>
+                <div className={styles.missingPanel}>
+                  <p className={styles.emphasis}>Componentes não retornados pelo backend:</p>
                   <p>{explainSummary.missingFromBackend.join(", ")}</p>
-                  <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                  <p className={styles.missingNote}>
                     Os valores marcados com * na tabela não vieram no payload de <code>explain</code> por unidade; quando dá para
                     calcular neste cliente (ex.: consumo × preço do gás ou taxas/fixos que você informou nos campos de geração), eles aparecem
                     preenchidos — o * indica apenas que{" "}
-                    <strong className="font-medium">não são totais garantidos pela API.</strong>
+                    <strong className={styles.emphasis}>não são totais garantidos pela API.</strong>
                     Para fechar só com servidor, o backend deve devolver esses componentes por unidade e nos totais.
                   </p>
                 </div>
               )}
-              <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
-                <table className="min-w-full text-sm">
-                  <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+              <div className={styles.tableScroll}>
+                <table className={styles.table}>
+                  <thead className={styles.tableHead}>
                     <tr>
-                      <th className="px-3 py-2 text-left">Apto.</th>
-                      <th className="px-3 py-2 text-right">Fração ideal</th>
-                      <th className="px-3 py-2 text-right">Despesas previstas</th>
-                      <th className="px-3 py-2 text-right">Rateio Síndico</th>
-                      <th className="px-3 py-2 text-right">Taxa extra</th>
-                      <th className="px-3 py-2 text-right">Fundo reserva</th>
-                      <th className="px-3 py-2 text-right">Gás</th>
-                      <th className="px-3 py-2 text-right">Crédito</th>
+                      <th className={styles.cellLeft}>Apto.</th>
+                      <th className={styles.cellRight}>Fração ideal</th>
+                      <th className={styles.cellRight}>Despesas previstas</th>
+                      <th className={styles.cellRight}>Rateio Síndico</th>
+                      <th className={styles.cellRight}>Taxa extra</th>
+                      <th className={styles.cellRight}>Fundo reserva</th>
+                      <th className={styles.cellRight}>Gás</th>
+                      <th className={styles.cellRight}>Crédito</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1499,49 +1500,49 @@ const Slips: React.FC = () => {
                             ? row.base + displaySyndic + row.extra + row.reserve + row.gas
                             : row.total;
                         return (
-                      <tr key={row.id} className="border-t border-gray-100 dark:border-gray-800">
-                        <td className="px-3 py-2 text-left">{row.unitLabel}</td>
-                        <td className="px-3 py-2 text-right">
+                      <tr key={row.id} className={styles.rowDivider}>
+                        <td className={styles.cellLeft}>{row.unitLabel}</td>
+                        <td className={styles.cellRight}>
                           {typeof row.idealFraction === "number"
                             ? row.idealFraction.toLocaleString("pt-BR", { minimumFractionDigits: 6, maximumFractionDigits: 7 })
                             : "—"}
                         </td>
-                        <td className="px-3 py-2 text-right">{formatCentsToPtBr(row.base)}</td>
-                        <td className="px-3 py-2 text-right">
+                        <td className={styles.cellRight}>{formatCentsToPtBr(row.base)}</td>
+                        <td className={styles.cellRight}>
                           {formatCentsToPtBr(displaySyndic)}
                         </td>
-                        <td className="px-3 py-2 text-right">
+                        <td className={styles.cellRight}>
                           {formatCentsToPtBr(row.extra)}
-                          {row.extraIsLocal && <span className="ml-0.5 text-amber-600 dark:text-amber-400" title="Componente ausente no payload do backend">*</span>}
+                          {row.extraIsLocal && <span className={styles.localFlag} title="Componente ausente no payload do backend">*</span>}
                         </td>
-                        <td className="px-3 py-2 text-right">
+                        <td className={styles.cellRight}>
                           {formatCentsToPtBr(row.reserve)}
-                          {row.reserveIsLocal && <span className="ml-0.5 text-amber-600 dark:text-amber-400" title="Componente ausente no payload do backend">*</span>}
+                          {row.reserveIsLocal && <span className={styles.localFlag} title="Componente ausente no payload do backend">*</span>}
                         </td>
-                        <td className="px-3 py-2 text-right">
+                        <td className={styles.cellRight}>
                           {formatCentsToPtBr(row.gas)}
-                          {row.gasIsLocal && <span className="ml-0.5 text-amber-600 dark:text-amber-400" title="Componente ausente no payload do backend">*</span>}
+                          {row.gasIsLocal && <span className={styles.localFlag} title="Componente ausente no payload do backend">*</span>}
                         </td>
-                        <td className="px-3 py-2 text-right font-semibold">{formatCentsToPtBr(displayCredit)}</td>
+                        <td className={styles.cellStrong}>{formatCentsToPtBr(displayCredit)}</td>
                       </tr>
                         );
                       })()
                     ))}
-                    <tr className="border-t-2 border-gray-300 bg-gray-50 font-semibold dark:border-gray-600 dark:bg-gray-800/70">
-                      <td className="px-3 py-2 text-left">Total</td>
-                      <td className="px-3 py-2 text-right">100,00%</td>
-                      <td className="px-3 py-2 text-right">{formatCentsToPtBr(explainSummary.componentMap.base)}</td>
-                      <td className="px-3 py-2 text-right">
+                    <tr className={styles.rowTotal}>
+                      <td className={styles.cellLeft}>Total</td>
+                      <td className={styles.cellRight}>100,00%</td>
+                      <td className={styles.cellRight}>{formatCentsToPtBr(explainSummary.componentMap.base)}</td>
+                      <td className={styles.cellRight}>
                         {formatCentsToPtBr(
                           syndicValidation?.enabled
                             ? syndicValidation.expectedTotal
                             : explainSummary.componentMap.syndic,
                         )}
                       </td>
-                      <td className="px-3 py-2 text-right">{formatCentsToPtBr(explainSummary.componentMap.extra)}</td>
-                      <td className="px-3 py-2 text-right">{formatCentsToPtBr(explainSummary.componentMap.reserve)}</td>
-                      <td className="px-3 py-2 text-right">{formatCentsToPtBr(explainSummary.componentMap.gas)}</td>
-                      <td className="px-3 py-2 text-right">
+                      <td className={styles.cellRight}>{formatCentsToPtBr(explainSummary.componentMap.extra)}</td>
+                      <td className={styles.cellRight}>{formatCentsToPtBr(explainSummary.componentMap.reserve)}</td>
+                      <td className={styles.cellRight}>{formatCentsToPtBr(explainSummary.componentMap.gas)}</td>
+                      <td className={styles.cellRight}>
                         {formatCentsToPtBr(
                           typeof explainDisplayedCreditTotal === "number"
                             ? explainDisplayedCreditTotal
@@ -1553,14 +1554,14 @@ const Slips: React.FC = () => {
                 </table>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                <div className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-                  <p className="text-xs text-gray-500 dark:text-gray-400">Total backend</p>
-                  <p className="text-sm font-semibold text-gray-800 dark:text-white/90">{formatCentsToPtBr(explainSummary.totalCents)}</p>
+              <div className={styles.statsGrid}>
+                <div className={styles.panel}>
+                  <p className={styles.statLabel}>Total backend</p>
+                  <p className={styles.statValue}>{formatCentsToPtBr(explainSummary.totalCents)}</p>
                 </div>
-                <div className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-                  <p className="text-xs text-gray-500 dark:text-gray-400">Soma por unidades</p>
-                  <p className="text-sm font-semibold text-gray-800 dark:text-white/90">
+                <div className={styles.panel}>
+                  <p className={styles.statLabel}>Soma por unidades</p>
+                  <p className={styles.statValue}>
                     {formatCentsToPtBr(
                       typeof explainDisplayedCreditTotal === "number"
                         ? explainDisplayedCreditTotal
@@ -1569,16 +1570,16 @@ const Slips: React.FC = () => {
                   </p>
                   {typeof explainDisplayedCreditTotal === "number" &&
                     Math.abs(explainDisplayedCreditTotal - explainSummary.unitsTotalCents) > 1 ? (
-                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        A soma dos <code className="text-[11px]">total</code> na resposta foi{" "}
+                      <p className={styles.statNote}>
+                        A soma dos <code className={styles.statCode}>total</code> na resposta foi{" "}
                         {formatCentsToPtBr(explainSummary.unitsTotalCents)}; o número acima é o da coluna Crédito
                         (consistente com a regra síndico e componentes que recompôs no cliente).
                       </p>
                     ) : null}
                 </div>
-                <div className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-                  <p className="text-xs text-gray-500 dark:text-gray-400">Diferença de quadratura</p>
-                  <p className="text-sm font-semibold text-gray-800 dark:text-white/90">
+                <div className={styles.panel}>
+                  <p className={styles.statLabel}>Diferença de quadratura</p>
+                  <p className={styles.statValue}>
                     {formatCentsToPtBr(
                       typeof explainQuadraturaDifference === "number"
                         ? explainQuadraturaDifference
@@ -1588,18 +1589,18 @@ const Slips: React.FC = () => {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-                <p className="mb-2 text-sm font-medium text-gray-800 dark:text-white/90">
+              <div className={styles.panel}>
+                <p className={styles.panelTitleMedium}>
                   Comparação direta com o demonstrativo (objetivo x cálculo)
                 </p>
-                <div className="grid grid-cols-1 gap-2 md:grid-cols-3 mb-3">
+                <div className={styles.compareInputs}>
                   <input
                     type="text"
                     inputMode="decimal"
                     value={expectedTotalInput}
                     onChange={(e) => setExpectedTotalInput(e.target.value)}
                     placeholder="Objetivo total (R$)"
-                    className="h-10 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    className={styles.input}
                   />
                   <input
                     type="text"
@@ -1607,7 +1608,7 @@ const Slips: React.FC = () => {
                     value={expectedBaseInput}
                     onChange={(e) => setExpectedBaseInput(e.target.value)}
                     placeholder="Objetivo base/despesas (R$)"
-                    className="h-10 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    className={styles.input}
                   />
                   <input
                     type="text"
@@ -1615,7 +1616,7 @@ const Slips: React.FC = () => {
                     value={expectedSyndicInput}
                     onChange={(e) => setExpectedSyndicInput(e.target.value)}
                     placeholder="Objetivo p/ comparar só coluna síndico (≠ as 600 de partes iguais)"
-                    className="h-10 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    className={styles.input}
                   />
                   <input
                     type="text"
@@ -1623,7 +1624,7 @@ const Slips: React.FC = () => {
                     value={expectedSyndicSharedInput}
                     onChange={(e) => setExpectedSyndicSharedInput(e.target.value)}
                     placeholder="Total rateio síndico dividido igual (padrão 600,00)"
-                    className="h-10 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    className={styles.input}
                   />
                   <input
                     type="text"
@@ -1631,14 +1632,14 @@ const Slips: React.FC = () => {
                     value={expectedSyndicIndividualInput}
                     onChange={(e) => setExpectedSyndicIndividualInput(e.target.value)}
                     placeholder="Ajuste individual síndico (R$)"
-                    className="h-10 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    className={styles.input}
                   />
                   <input
                     type="text"
                     value={expectedSyndicIndividualUnit}
                     onChange={(e) => setExpectedSyndicIndividualUnit(e.target.value)}
                     placeholder="Unidade do ajuste (ex.: Apto 401)"
-                    className="h-10 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    className={styles.input}
                   />
                   <input
                     type="text"
@@ -1646,7 +1647,7 @@ const Slips: React.FC = () => {
                     value={expectedExtraInput}
                     onChange={(e) => setExpectedExtraInput(e.target.value)}
                     placeholder="Objetivo taxa extra (R$)"
-                    className="h-10 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    className={styles.input}
                   />
                   <input
                     type="text"
@@ -1654,7 +1655,7 @@ const Slips: React.FC = () => {
                     value={expectedReserveInput}
                     onChange={(e) => setExpectedReserveInput(e.target.value)}
                     placeholder="Objetivo fundo reserva (R$)"
-                    className="h-10 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    className={styles.input}
                   />
                   <input
                     type="text"
@@ -1662,20 +1663,20 @@ const Slips: React.FC = () => {
                     value={expectedGasInput}
                     onChange={(e) => setExpectedGasInput(e.target.value)}
                     placeholder="Objetivo gás (R$)"
-                    className="h-10 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    className={styles.input}
                   />
                 </div>
                 {syndicValidation && (
                   <div
-                    className={`mb-3 rounded-md p-3 text-sm ${
+                    className={`${styles.validationNotice} ${
                       syndicValidation.blocking
-                        ? "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+                        ? styles.validationError
                         : syndicValidation.equalRuleDiffersFromBackend
-                          ? "bg-sky-50 text-sky-900 dark:bg-sky-950/35 dark:text-sky-100/95"
-                          : "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
+                          ? styles.validationInfo
+                          : styles.validationOk
                     }`}
                   >
-                    <p className="font-medium">{syndicValidation.message}</p>
+                    <p className={styles.emphasis}>{syndicValidation.message}</p>
                     {syndicValidation.enabled && (
                       <p>
                         Compartilhado por unidade: {formatCentsToPtBr(Math.round(syndicValidation.perUnit))} | Total esperado
@@ -1693,14 +1694,14 @@ const Slips: React.FC = () => {
                     )}
                   </div>
                 )}
-                <div className="overflow-x-auto rounded-md border border-gray-200 dark:border-gray-700">
-                  <table className="min-w-full text-sm">
-                    <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                <div className={styles.tableScrollSm}>
+                  <table className={styles.table}>
+                    <thead className={styles.tableHead}>
                       <tr>
-                        <th className="px-3 py-2 text-left">Componente</th>
-                        <th className="px-3 py-2 text-right">Objetivo</th>
-                        <th className="px-3 py-2 text-right">Calculado</th>
-                        <th className="px-3 py-2 text-right">Diferença</th>
+                        <th className={styles.cellLeft}>Componente</th>
+                        <th className={styles.cellRight}>Objetivo</th>
+                        <th className={styles.cellRight}>Calculado</th>
+                        <th className={styles.cellRight}>Diferença</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1724,41 +1725,41 @@ const Slips: React.FC = () => {
                             ? row.actual - row.expected
                             : null;
                         return (
-                          <tr key={row.label} className="border-t border-gray-100 dark:border-gray-800">
-                            <td className="px-3 py-2">{row.label}</td>
-                            <td className="px-3 py-2 text-right">{formatCentsToPtBr(row.expected)}</td>
-                            <td className="px-3 py-2 text-right">{formatCentsToPtBr(row.actual)}</td>
-                            <td className="px-3 py-2 text-right">{formatCentsToPtBr(delta)}</td>
+                          <tr key={row.label} className={styles.rowDivider}>
+                            <td className={styles.cell}>{row.label}</td>
+                            <td className={styles.cellRight}>{formatCentsToPtBr(row.expected)}</td>
+                            <td className={styles.cellRight}>{formatCentsToPtBr(row.actual)}</td>
+                            <td className={styles.cellRight}>{formatCentsToPtBr(delta)}</td>
                           </tr>
                         );
                       })}
                     </tbody>
                   </table>
                 </div>
-                <div className="mt-3 rounded-md bg-gray-50 p-3 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-200">
+                <div className={styles.insightsPanel}>
                   {aiInsights.map((line) => (
                     <p key={line}>• {line}</p>
                   ))}
                 </div>
               </div>
 
-              <div className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-                <p className="mb-2 text-sm font-medium text-gray-800 dark:text-white/90">Ponto 4 explicado: avisos e não alocados</p>
+              <div className={styles.panel}>
+                <p className={styles.panelTitleMedium}>Ponto 4 explicado: avisos e não alocados</p>
                 {(explainSummary.warnings.length > 0 || explainSummary.unallocatedLines.length > 0) ? (
                   <>
                     {explainSummary.warnings.length > 0 && (
-                      <div className="mb-2">
-                        <p className="text-xs font-semibold uppercase text-amber-700 dark:text-amber-300">Warnings</p>
+                      <div className={styles.mbSection}>
+                        <p className={styles.warnHeading}>Warnings</p>
                         {explainSummary.warnings.map((warning) => (
-                          <p key={warning} className="text-sm text-amber-800 dark:text-amber-200">• {warning}</p>
+                          <p key={warning} className={styles.warnItem}>• {warning}</p>
                         ))}
                       </div>
                     )}
                     {explainSummary.unallocatedLines.length > 0 && (
                       <div>
-                        <p className="text-xs font-semibold uppercase text-red-700 dark:text-red-300">Linhas não alocadas</p>
+                        <p className={styles.errorHeading}>Linhas não alocadas</p>
                         {explainSummary.unallocatedLines.slice(0, 8).map((line, index) => (
-                          <p key={index} className="text-sm text-red-800 dark:text-red-200">
+                          <p key={index} className={styles.errorItem}>
                             • {JSON.stringify(line)}
                           </p>
                         ))}
@@ -1766,7 +1767,7 @@ const Slips: React.FC = () => {
                     )}
                   </>
                 ) : (
-                  <p className="text-sm text-gray-600 dark:text-gray-300">
+                  <p className={styles.mutedText}>
                     Nenhum aviso e nenhuma linha não alocada. Isso significa que o backend conseguiu imputar tudo em unidades/componentes.
                   </p>
                 )}
@@ -1777,38 +1778,38 @@ const Slips: React.FC = () => {
       </Modal>
 
       {!loading && (
-        <div className="mt-6 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]">
-          <h3 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
+        <div className={styles.slipsPanel}>
+          <h3 className={styles.panelTitle}>
             Boletos gerados (mês selecionado)
           </h3>
           {isLoadingSlips ? (
-            <p className="text-sm text-gray-600 dark:text-gray-300">Carregando boletos...</p>
+            <p className={styles.mutedText}>Carregando boletos...</p>
           ) : slipsGenerated.length === 0 ? (
-            <p className="text-sm text-gray-600 dark:text-gray-300">
+            <p className={styles.mutedText}>
               Nenhum boleto listado ainda para este mês no frontend.
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full text-left text-sm">
-                <thead className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <div className={styles.scroll}>
+              <table className={styles.tableLeft}>
+                <thead className={styles.tableHeadPlain}>
                   <tr>
-                    <th className="px-3 py-2">ID</th>
-                    <th className="px-3 py-2">Unidade</th>
-                    <th className="px-3 py-2">Valor</th>
-                    <th className="px-3 py-2">Status</th>
-                    <th className="px-3 py-2">Vencimento</th>
-                    <th className="px-3 py-2">Pago em</th>
+                    <th className={styles.cell}>ID</th>
+                    <th className={styles.cell}>Unidade</th>
+                    <th className={styles.cell}>Valor</th>
+                    <th className={styles.cell}>Status</th>
+                    <th className={styles.cell}>Vencimento</th>
+                    <th className={styles.cell}>Pago em</th>
                   </tr>
                 </thead>
                 <tbody>
                   {slipsGenerated.map((row) => (
-                    <tr key={row.id} className="border-t border-gray-100 dark:border-gray-800">
-                      <td className="px-3 py-2 font-mono text-xs">{row.id}</td>
-                      <td className="px-3 py-2">{row.residentUnitId ?? "—"}</td>
-                      <td className="px-3 py-2">{formatSlipAmount(row.amount)}</td>
-                      <td className="px-3 py-2">{row.status ?? "—"}</td>
-                      <td className="px-3 py-2">{formatIsoDate(row.dueDate)}</td>
-                      <td className="px-3 py-2">{formatIsoDate(row.paidAt)}</td>
+                    <tr key={row.id} className={styles.rowDivider}>
+                      <td className={styles.cellMono}>{row.id}</td>
+                      <td className={styles.cell}>{row.residentUnitId ?? "—"}</td>
+                      <td className={styles.cell}>{formatSlipAmount(row.amount)}</td>
+                      <td className={styles.cell}>{row.status ?? "—"}</td>
+                      <td className={styles.cell}>{formatIsoDate(row.dueDate)}</td>
+                      <td className={styles.cell}>{formatIsoDate(row.paidAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1816,7 +1817,7 @@ const Slips: React.FC = () => {
             </div>
           )}
           {slipsError && (
-            <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">{slipsError}</p>
+            <p className={styles.slipsError}>{slipsError}</p>
           )}
         </div>
       )}
