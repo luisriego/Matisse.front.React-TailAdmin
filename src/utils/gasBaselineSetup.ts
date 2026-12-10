@@ -1,4 +1,4 @@
-import type { ResidentUnit } from "../types/residentUnit";
+
 import { parseJsonResponseBody } from "./safeJsonResponse";
 import {
   getBaselineReferenceYmFromStorage,
@@ -36,14 +36,14 @@ export async function saveGasPriceDirect(
   }
 }
 
-export async function fetchUnitsMissingBaselineGas(
-  units: ResidentUnit[],
+export async function fetchUnitsMissingBaselineGas<T extends { id: string; unit: string }>(
+  units: T[],
   token: string,
   year: number,
   month: number,
-): Promise<ResidentUnit[]> {
+): Promise<T[]> {
   const headers = { Authorization: `Bearer ${token}` };
-  const missing: ResidentUnit[] = [];
+  const missing: T[] = [];
   for (const u of units) {
     const res = await fetch(
       `/api/v1/gas/resident-units/${u.id}/reading/${year}/${month}`,

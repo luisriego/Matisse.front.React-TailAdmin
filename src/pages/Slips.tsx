@@ -22,8 +22,34 @@ import {
   GAS_BASELINE_REFERENCE_YM_KEY,
   getBaselineReferenceYmFromStorage,
   parseYm,
+  ymFromDateLocal,
 } from "../utils/gasBaselineReference";
 import { parseGasReadingFromUi } from "../utils/gasReadingParser";
+import {
+  getGasPeriodsForTargetMonth,
+  formatGasReadingForUi,
+} from "../utils/gasPeriods";
+import { parsePtBrM3, fetchUnitsMissingBaselineGas } from "../utils/gasBaselineSetup";
+import { resolveBaselineGasGate } from "../utils/gasBaselineGate";
+import {
+  parsePtBrCurrencyToCents,
+  parseRequiredCurrencyToCents,
+  formatReaisFromCents,
+  formatCentsToPtBr,
+  formatSlipAmount,
+  formatIsoDate,
+  collectUuidCandidates,
+} from "../utils/slipPresentation";
+import {
+  type ExplainPayload,
+  buildExpectedCents,
+  buildExplainSummary,
+  buildSyndicValidation,
+  buildExplainSyndicComparableCents,
+  buildDisplayedCreditTotal,
+  computeQuadraturaDifference,
+  buildAiInsights,
+} from "../utils/slipExplain";
 import { loadConventionForMonth } from "../utils/condominiumConvention";
 import {
   loadMonthBillingParams,
@@ -35,16 +61,6 @@ import {
 } from "../utils/slipsWizardReference";
 import { fetchActiveResidentUnits } from "../utils/fetchActiveResidentUnits";
 
-type ExplainPayload = {
-  targetMonth?: string;
-  gasFromEventsCalendarMonth?: string;
-  components?: Record<string, unknown>;
-  totals?: Record<string, unknown>;
-  units?: Array<Record<string, unknown>>;
-  warnings?: string[];
-  unallocatedLines?: Array<Record<string, unknown>>;
-};
-
 type SlipRecord = {
   id: string;
   residentUnitId?: string | null;
@@ -54,262 +70,6 @@ type SlipRecord = {
   createdAt?: string | null;
   paidAt?: string | null;
 };
-
-function monthKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
-function getGasPeriodsForTargetMonth(target: Date): {
-  previousReadingYear: number;
-  previousReadingMonth: number;
-  currentReadingYear: number;
-  currentReadingMonth: number;
-} {
-  const previousReadingDate = new Date(target);
-  previousReadingDate.setMonth(previousReadingDate.getMonth() - 1);
-  const currentReadingDate = new Date(target);
-  return {
-    previousReadingYear: previousReadingDate.getFullYear(),
-    previousReadingMonth: previousReadingDate.getMonth() + 1,
-    currentReadingYear: currentReadingDate.getFullYear(),
-    currentReadingMonth: currentReadingDate.getMonth() + 1,
-  };
-}
-
-/** Formata leitura para a grelha; `null` da API → campo vazio (sem fingir 0 m³). */
-function formatGasReadingForUi(value: number | null): string {
-  if (value === null) return "";
-  return value.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-}
-
-function parsePtBrM3(raw: string): number | null | "invalid" {
-  const t = raw.trim();
-  if (t === "") return null;
-  const normalized = t.replace(/\./g, "").replace(",", ".");
-  const n = Number(normalized);
-  if (!Number.isFinite(n) || n < 0) return "invalid";
-  return n;
-}
-
-function parsePtBrCurrencyToCents(raw: string): number | null {
-  const t = raw.trim();
-  if (!t) return null;
-  const sanitized = t.replace(/[^0-9.,]/g, "");
-  if (!sanitized) return null;
-  const normalized = sanitized.replace(/\./g, "").replace(",", ".");
-  const n = Number(normalized);
-  if (!Number.isFinite(n)) return null;
-  return Math.round(n * 100);
-}
-
-function parseRequiredCurrencyToCents(raw: string, label: string): number {
-  const parsed = parsePtBrCurrencyToCents(raw);
-  if (parsed === null) {
-    throw new Error(`Valor inválido em "${label}". Use formato como 250,00.`);
-  }
-  return parsed;
-}
-
-function formatReaisFromCents(cents: number): string {
-  return (cents / 100).toLocaleString("pt-BR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
-
-/** Total pactuado de «rateio síndico» a repartir (Matisse / partes iguais = R$ 600). Não usar o campo «objetivo síndico» aqui — costuma guardar outros totais da previsão. */
-const DEFAULT_SYNDIC_SHARED_TOTAL_CENTS = 60000;
-
-/**
- * Divide `totalCents` inteiro igualmente pelo número de unidades (ordena por `unitLabel` para repartir o resto de forma estável).
- */
-function syndicSharedEqualPartsByUnitId(
-  totalCents: number,
-  unitRows: Array<{ id: string; unitLabel: string }>,
-): Record<string, number> {
-  const ordered = [...unitRows].sort((a, b) => {
-    const c = a.unitLabel.localeCompare(b.unitLabel, "pt-BR");
-    return c !== 0 ? c : String(a.id).localeCompare(String(b.id));
-  });
-  const n = ordered.length;
-  if (n <= 0) return {};
-  const baseEach = Math.floor(totalCents / n);
-  const remainder = totalCents - baseEach * n;
-  const byId: Record<string, number> = {};
-  ordered.forEach((row, idx) => {
-    byId[row.id] = baseEach + (idx < remainder ? 1 : 0);
-  });
-  return byId;
-}
-
-function formatCentsToPtBr(cents: number | null | undefined): string {
-  if (typeof cents !== "number" || !Number.isFinite(cents)) return "—";
-  return (cents / 100).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
-
-function getFirstNumericValue(source: Record<string, unknown> | undefined, keys: string[]): number | null {
-  if (!source) return null;
-  for (const key of keys) {
-    const value = source[key];
-    if (typeof value === "number" && Number.isFinite(value)) return value;
-    if (typeof value === "string" && value.trim() !== "") {
-      const n = Number(value);
-      if (Number.isFinite(n)) return n;
-    }
-  }
-  return null;
-}
-
-function getNumericBySubstring(source: Record<string, unknown> | undefined, substrings: string[]): number | null {
-  if (!source) return null;
-  const lowKeys = Object.keys(source);
-  for (const sub of substrings) {
-    const s = sub.toLowerCase();
-    for (const key of lowKeys) {
-      if (!key.toLowerCase().includes(s)) continue;
-      const value = source[key];
-      if (typeof value === "number" && Number.isFinite(value)) return value;
-      if (typeof value === "string") {
-        const n = Number(value);
-        if (Number.isFinite(n)) return n;
-      }
-    }
-  }
-  return null;
-}
-
-function getFirstStringValue(source: Record<string, unknown> | undefined, keys: string[]): string | null {
-  if (!source) return null;
-  for (const key of keys) {
-    const value = source[key];
-    if (typeof value === "string" && value.trim() !== "") return value.trim();
-  }
-  return null;
-}
-
-function normalizeUnitToken(value: string | null | undefined): string {
-  if (!value) return "";
-  return value
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/\s+/g, "")
-    .replace(/[^a-z0-9]/g, "");
-}
-
-function formatIsoDate(dateStr: string | null | undefined): string {
-  if (!dateStr) return "—";
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString("pt-BR");
-}
-
-function formatSlipAmount(amount: number | null | undefined): string {
-  if (typeof amount !== "number" || !Number.isFinite(amount)) return "—";
-  return (amount / 100).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
-
-function collectUuidCandidates(value: unknown, bucket: Set<string>) {
-  const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-  if (typeof value === "string") {
-    if (uuidRe.test(value)) bucket.add(value);
-    return;
-  }
-  if (Array.isArray(value)) {
-    for (const item of value) collectUuidCandidates(item, bucket);
-    return;
-  }
-  if (value && typeof value === "object") {
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (
-        typeof v === "string" &&
-        uuidRe.test(v) &&
-        (k.toLowerCase().includes("id") || k.toLowerCase().includes("slip"))
-      ) {
-        bucket.add(v);
-      } else {
-        collectUuidCandidates(v, bucket);
-      }
-    }
-  }
-}
-
-/** Unidades sem leitura de gás no mês de referência indicado (contador inicial). */
-async function fetchUnitsMissingBaselineGas(
-  units: ResidentUnit[],
-  token: string,
-  year: number,
-  month: number,
-): Promise<ResidentUnit[]> {
-  const headers = { Authorization: `Bearer ${token}` };
-  const missing: ResidentUnit[] = [];
-  for (const u of units) {
-    const res = await fetch(`/api/v1/gas/resident-units/${u.id}/reading/${year}/${month}`, { headers });
-    if (res.status === 404) missing.push(u);
-  }
-  return missing;
-}
-
-/**
- * Retrocede desde startYm até encontrar um mês em que todas as unidades já tenham leitura.
- * Evita pedir de novo "contadores iniciais" quando o armazenamento local aponta para um mês
- * diferente do período já gravado no servidor (ex.: leituras em 2025-12 mas picker em 2026-01).
- */
-async function findYmWhereAllUnitsHaveReading(
-  units: ResidentUnit[],
-  token: string,
-  startYm: string,
-  maxMonthsBack = 48,
-): Promise<string | null> {
-  if (units.length === 0) return null;
-  const parsed = parseYm(startYm);
-  if (!parsed) return null;
-  let y = parsed.year;
-  let m = parsed.month;
-  for (let i = 0; i < maxMonthsBack; i++) {
-    const missing = await fetchUnitsMissingBaselineGas(units, token, y, m);
-    if (missing.length === 0) {
-      return `${y}-${String(m).padStart(2, "0")}`;
-    }
-    m -= 1;
-    if (m < 1) {
-      m = 12;
-      y -= 1;
-    }
-  }
-  return null;
-}
-
-async function resolveBaselineGasGate(
-  units: ResidentUnit[],
-  token: string,
-  preferredYm: string,
-): Promise<
-  | { kind: "complete"; ym: string }
-  | { kind: "needsInput"; ym: string; missing: ResidentUnit[] }
-> {
-  if (units.length === 0) {
-    return { kind: "needsInput", ym: preferredYm, missing: [] };
-  }
-  const completeYm = await findYmWhereAllUnitsHaveReading(units, token, preferredYm);
-  if (completeYm) {
-    localStorage.setItem(GAS_BASELINE_REFERENCE_YM_KEY, completeYm);
-    return { kind: "complete", ym: completeYm };
-  }
-  const p = parseYm(preferredYm);
-  const missing = p ? await fetchUnitsMissingBaselineGas(units, token, p.year, p.month) : [];
-  return { kind: "needsInput", ym: preferredYm, missing };
-}
 
 const Slips: React.FC = () => {
   const navigate = useNavigate();
@@ -374,7 +134,7 @@ const Slips: React.FC = () => {
   useEffect(() => {
     if (!targetMonth) return;
     let cancelled = false;
-    const ym = monthKey(targetMonth);
+    const ym = ymFromDateLocal(targetMonth);
     setParamsLoadedYm(null);
     setIsPeriodClosed(false);
 
@@ -406,7 +166,7 @@ const Slips: React.FC = () => {
 
   useEffect(() => {
     if (!targetMonth || !paramsLoadedYm) return;
-    const ym = monthKey(targetMonth);
+    const ym = ymFromDateLocal(targetMonth);
     if (ym !== paramsLoadedYm) return;
 
     const timer = window.setTimeout(() => {
@@ -499,7 +259,7 @@ const Slips: React.FC = () => {
         currentReading: formatGasReadingForUi(allReadingsData[index].currReading),
       })),
     );
-    lastGasYmRef.current = monthKey(tm);
+    lastGasYmRef.current = ymFromDateLocal(tm);
   }, [targetMonth, residentUnits, fetchSpecificReading]);
 
   /** Carga inicial única: não depende de `targetMonth` para evitar segundo full-screen loader ao sincronizar o mês. */
@@ -551,7 +311,7 @@ const Slips: React.FC = () => {
 
         if (cancelled) return;
 
-        let residentsLoaded: ResidentUnit[] = unitsData;
+        const residentsLoaded: ResidentUnit[] = unitsData;
         let accountsLoaded: Account[] = [];
 
         setResidentUnits(unitsData);
@@ -580,7 +340,7 @@ const Slips: React.FC = () => {
             currentReading: formatGasReadingForUi(allReadingsData[index].currReading),
           }));
           setGasReadings(initialGasReadings);
-          lastGasYmRef.current = monthKey(monthToUse);
+          lastGasYmRef.current = ymFromDateLocal(monthToUse);
         }
 
         if (typesRes.ok) {
@@ -604,7 +364,7 @@ const Slips: React.FC = () => {
         }
 
         if (gasPriceRes.ok) {
-          const monthParams = loadConventionForMonth(monthKey(monthToUse));
+          const monthParams = loadConventionForMonth(ymFromDateLocal(monthToUse));
           if (monthParams.gasPricePerM3) {
             setGasUnitPrice(monthParams.gasPricePerM3);
             setIsGasPriceModalOpen(false);
@@ -676,7 +436,7 @@ const Slips: React.FC = () => {
   /** Ao mudar o mês no picker: atualiza leituras de gás sem overlay de ecrã inteiro. */
   useEffect(() => {
     if (!targetMonth || !catalogReady) return;
-    const ym = monthKey(targetMonth);
+    const ym = ymFromDateLocal(targetMonth);
     if (lastGasYmRef.current === ym) return;
     if (residentUnits.length === 0) return;
 
@@ -840,16 +600,17 @@ const Slips: React.FC = () => {
   }, []);
 
   const expectedCents = useMemo(
-    () => ({
-      total: parsePtBrCurrencyToCents(expectedTotalInput),
-      gas: parsePtBrCurrencyToCents(expectedGasInput),
-      syndic: parsePtBrCurrencyToCents(expectedSyndicInput),
-      syndicShared: parsePtBrCurrencyToCents(expectedSyndicSharedInput),
-      syndicIndividual: parsePtBrCurrencyToCents(expectedSyndicIndividualInput),
-      extra: parsePtBrCurrencyToCents(expectedExtraInput),
-      reserve: parsePtBrCurrencyToCents(expectedReserveInput),
-      base: parsePtBrCurrencyToCents(expectedBaseInput),
-    }),
+    () =>
+      buildExpectedCents({
+        total: expectedTotalInput,
+        gas: expectedGasInput,
+        syndic: expectedSyndicInput,
+        syndicShared: expectedSyndicSharedInput,
+        syndicIndividual: expectedSyndicIndividualInput,
+        extra: expectedExtraInput,
+        reserve: expectedReserveInput,
+        base: expectedBaseInput,
+      }),
     [
       expectedTotalInput,
       expectedGasInput,
@@ -862,336 +623,61 @@ const Slips: React.FC = () => {
     ],
   );
 
-  const explainSummary = useMemo(() => {
-    if (!explainData) return null;
-    const totals = explainData.totals;
-    const components = explainData.components;
-    const units = Array.isArray(explainData.units) ? explainData.units : [];
+  const explainSummary = useMemo(
+    () => buildExplainSummary(explainData, gasUnitPrice, gasReadings),
+    [explainData, gasUnitPrice, gasReadings],
+  );
 
-    const normalizedUnits = units.map((unit, index) => {
-      const row = unit as Record<string, unknown>;
-      const rowTotal =
-        getFirstNumericValue(row, ["totalCents", "amountCents", "grandTotalCents"]) ??
-        getFirstNumericValue(row, ["total", "amount"]) ??
-        0;
-      const base =
-        getFirstNumericValue(row, ["equalShareCents", "expenseEqualCents", "baseCents", "despesasPrevistasCents"]) ??
-        getNumericBySubstring(row, ["equalShare", "base", "despesas"]) ?? 0;
-      const syndic =
-        getFirstNumericValue(row, ["fractionShareCents", "expenseFractionCents", "syndicCents", "rateioSindicoCents"]) ??
-        getNumericBySubstring(row, ["fraction", "syndic", "sindico", "rateio"]) ?? 0;
-      const extraFromBackend =
-        getFirstNumericValue(row, ["extraFeeApplied", "extraFeeCents", "taxaExtraCents", "recurringEqualCents"]) ??
-        getNumericBySubstring(row, ["extraFee", "taxaExtra"]);
-      const extra = extraFromBackend ?? 0;
-
-      const reserveFromBackend =
-        getFirstNumericValue(row, [
-          "reserveFundApplied",
-          "reserveFundCents",
-          "reserveFundPerUnitCents",
-          "reserveFundPerUnitApplied",
-          "reserveFundPerUnitAppliedCents",
-          "fundoReservaCents",
-          "fundoReservaApplied",
-          "fundoReservaPerUnitCents",
-          "recurringFractionCents",
-        ]) ??
-        getNumericBySubstring(row, ["reserveFund", "fundoReserva", "reserve"]);
-      const reserve = reserveFromBackend ?? 0;
-
-      const gasFromBackend =
-        getFirstNumericValue(row, ["gasCents", "gasTotalCents", "gas"]) ??
-        getNumericBySubstring(row, ["gas"]);
-
-      const unitId = getFirstStringValue(row, ["residentUnitId", "unitId", "id"]) ?? `unit-${index}`;
-      const unitLabel =
-        getFirstStringValue(row, ["unit", "residentUnit", "apartment", "unitName"]) ?? `Unidade ${index + 1}`;
-      const gasPriceCents = parsePtBrCurrencyToCents(gasUnitPrice);
-      const labelToken = normalizeUnitToken(unitLabel);
-      const reading = gasReadings.find((r) => {
-        if (r.residentUnitId === unitId) return true;
-        const readingToken = normalizeUnitToken(r.unit);
-        return !!labelToken && !!readingToken && (readingToken.includes(labelToken) || labelToken.includes(readingToken));
-      });
-      let gasLocal: number | null = null;
-      if (typeof gasPriceCents === "number" && reading) {
-        const currentReading = parseGasReadingFromUi(reading.currentReading);
-        if (typeof currentReading === "number" && reading.previousReading !== null) {
-          const consumptionM3 = currentReading - reading.previousReading;
-          if (consumptionM3 > 0) {
-            gasLocal = Math.round(consumptionM3 * gasPriceCents);
-          }
-        }
-      }
-      const gas =
-        typeof gasFromBackend === "number" && gasFromBackend > 0
-          ? gasFromBackend
-          : gasLocal ?? gasFromBackend ?? 0;
-
-      return {
-        id: unitId,
-        unitLabel,
-        idealFraction:
-          getFirstNumericValue(row, ["idealFraction", "fraction", "fractionIdeal"]) ??
-          getFirstNumericValue(row, ["ideal_fraction"]) ??
-          null,
-        base,
-        syndic,
-        extra,
-        extraIsLocal: extraFromBackend === null,
-        reserve,
-        reserveIsLocal: reserveFromBackend === null,
-        gas,
-        gasIsLocal: !(typeof gasFromBackend === "number" && gasFromBackend > 0),
-        total: rowTotal,
-      };
-    });
-
-    const unitBreakdownTotals = normalizedUnits.reduce(
-      (acc, row) => {
-        acc.base += row.base;
-        acc.syndic += row.syndic;
-        acc.extra += row.extra;
-        acc.reserve += row.reserve;
-        acc.gas += row.gas;
-        acc.total += row.total;
-        return acc;
-      },
-      { base: 0, syndic: 0, extra: 0, reserve: 0, gas: 0, total: 0 },
-    );
-
-    const totalCents =
-      getFirstNumericValue(totals, ["totalCents", "grandTotalCents", "overallTotalCents"]) ??
-      unitBreakdownTotals.total;
-    const unitsTotalCents = unitBreakdownTotals.total;
-    const componentsTotalCents =
-      getFirstNumericValue(totals, ["componentsTotalCents"]) ??
-      getFirstNumericValue(components, ["expenseGrandTotalCents", "grandTotalCents"]) ??
-      unitBreakdownTotals.total;
-    const explicitDifference =
-      getFirstNumericValue(totals, ["differenceCents", "reconciliationDifferenceCents"]) ??
-      (typeof totalCents === "number" ? totalCents - unitsTotalCents : null);
-
-    const backendComponentMap = {
-      base:
-        getFirstNumericValue(components, ["expenseEqualCents", "equalCents", "despesasPrevistasCents"]) ??
-        getNumericBySubstring(components, ["equalShare", "base", "despesas"]),
-      syndic:
-        getFirstNumericValue(components, ["expenseFractionCents", "fractionCents", "syndicCents"]) ??
-        getNumericBySubstring(components, ["fraction", "syndic", "sindico"]),
-      extra:
-        getFirstNumericValue(components, ["recurringEqualCents", "taxaExtraCents", "extraFeeCents", "extraFeeTotalCents"]) ??
-        getNumericBySubstring(components, ["extraFee", "taxaExtra"]),
-      reserve:
-        getFirstNumericValue(components, [
-          "recurringFractionCents",
-          "reserveFundCents",
-          "reserveFundPerUnitCents",
-          "reserveFundTotalCents",
-          "fundoReservaCents",
-          "fundoReservaTotalCents",
-        ]) ??
-        getNumericBySubstring(components, ["reserveFund", "fundoReserva", "reserve"]),
-      gas:
-        getFirstNumericValue(components, ["gasTotalCents", "gasCents"]) ??
-        getNumericBySubstring(components, ["gas"]),
-    };
-
-    const pickConsistentComponent = (backendValue: number | null, unitValue: number): number => {
-      if (typeof backendValue !== "number") return unitValue;
-      // Se backend divergir da soma das unidades, prioriza as unidades para não exibir números contraditórios.
-      if (Math.abs(backendValue - unitValue) > 1) return unitValue;
-      return backendValue;
-    };
-
-    const componentMap = {
-      base: pickConsistentComponent(backendComponentMap.base, unitBreakdownTotals.base),
-      syndic: pickConsistentComponent(backendComponentMap.syndic, unitBreakdownTotals.syndic),
-      extra: pickConsistentComponent(backendComponentMap.extra, unitBreakdownTotals.extra),
-      reserve: pickConsistentComponent(backendComponentMap.reserve, unitBreakdownTotals.reserve),
-      gas: pickConsistentComponent(backendComponentMap.gas, unitBreakdownTotals.gas),
-    };
-
-    const missingFromBackend: string[] = [];
-    if (normalizedUnits.length > 0) {
-      if (normalizedUnits[0].extraIsLocal) missingFromBackend.push("Taxa Extra");
-      if (normalizedUnits[0].reserveIsLocal) missingFromBackend.push("Fundo de Reserva");
-      if (normalizedUnits[0].gasIsLocal) missingFromBackend.push("Gás");
-      if (
-        typeof backendComponentMap.extra === "number" &&
-        Math.abs(backendComponentMap.extra - unitBreakdownTotals.extra) > 1
-      ) {
-        missingFromBackend.push("Totais de Taxa Extra inconsistentes");
-      }
-      if (
-        typeof backendComponentMap.reserve === "number" &&
-        Math.abs(backendComponentMap.reserve - unitBreakdownTotals.reserve) > 1
-      ) {
-        missingFromBackend.push("Totais de Fundo de Reserva inconsistentes");
-      }
-    }
-
-    return {
-      totalCents,
-      unitsTotalCents: unitBreakdownTotals.total,
-      componentsTotalCents,
-      explicitDifference,
-      componentMap,
-      missingFromBackend,
-      warnings: explainData.warnings ?? [],
-      unallocatedLines: Array.isArray(explainData.unallocatedLines) ? explainData.unallocatedLines : [],
-      units: normalizedUnits,
-      gasFromEventsCalendarMonth: explainData.gasFromEventsCalendarMonth ?? null,
-    };
-  }, [explainData, gasUnitPrice, gasReadings]);
-
-  const syndicValidation = useMemo(() => {
-    if (!explainSummary) return null;
-    const units = explainSummary.units;
-    if (!units || units.length === 0) return null;
-    const sharedParsed = expectedCents.syndicShared;
-    const shared =
-      typeof sharedParsed === "number" && sharedParsed > 0
-        ? sharedParsed
-        : DEFAULT_SYNDIC_SHARED_TOTAL_CENTS;
-    const individual = typeof expectedCents.syndicIndividual === "number" ? expectedCents.syndicIndividual : 0;
-    const selectedUnit = expectedSyndicIndividualUnit.trim().toLowerCase();
-    const equalPartByUnit = syndicSharedEqualPartsByUnitId(shared, units);
-    const expectedByUnit: Record<string, number> = {};
-    for (const row of units) {
-      const rowKey = `${row.unitLabel} ${row.id}`.toLowerCase();
-      const bonus = selectedUnit && rowKey.includes(selectedUnit) ? individual : 0;
-      expectedByUnit[row.id] = (equalPartByUnit[row.id] ?? Math.floor(shared / units.length)) + bonus;
-    }
-    const perUnit = units.length > 0 ? shared / units.length : 0;
-    const backendSyndicTotal =
-      typeof explainSummary.componentMap.syndic === "number"
-        ? explainSummary.componentMap.syndic
-        : units.reduce((acc, row) => acc + row.syndic, 0);
-    const mismatches = units.filter((row) => {
-      const expected = expectedByUnit[row.id];
-      return Math.abs((row.syndic ?? 0) - expected) > 1;
-    });
-    const expectedTotal = shared + individual;
-    const totalDiff = Math.abs(backendSyndicTotal - expectedTotal);
-    const equalRuleDiffersFromBackend = mismatches.length > 0 || totalDiff > 1;
-    return {
-      enabled: true,
-      blocking: false,
-      equalRuleDiffersFromBackend,
-      backendSyndicTotalCents: backendSyndicTotal,
-      perUnit,
-      expectedTotal,
-      mismatches,
-      expectedByUnit,
-      totalDiff,
-      message: equalRuleDiffersFromBackend
-        ? `Informação (é normal se a API só fracionar despesas no JSON): nos totais do explain vem ${formatCentsToPtBr(backendSyndicTotal)} como «síndico». Esta tabela aplica já «partes iguais»: total na coluna = ${formatCentsToPtBr(expectedTotal)}.`
-        : "OK: o backend e as partes iguais coincidem no síndico total.",
-    };
-  }, [
-    explainSummary,
-    expectedCents.syndicShared,
-    expectedCents.syndicIndividual,
-    expectedSyndicIndividualUnit,
-  ]);
+  const syndicValidation = useMemo(
+    () =>
+      buildSyndicValidation(
+        explainSummary,
+        expectedCents.syndicShared,
+        expectedCents.syndicIndividual,
+        expectedSyndicIndividualUnit,
+      ),
+    [
+      explainSummary,
+      expectedCents.syndicShared,
+      expectedCents.syndicIndividual,
+      expectedSyndicIndividualUnit,
+    ],
+  );
 
   /**
    * Total da coluna «Rateio síndico» exibível no comparador: com partes iguais coincide com o total definido em `syndicValidation.expectedTotal`.
    * Não usar o agregado `components` quando a API só traz frações (senão aparece tipo R$555 em vez das R$600 aplicadas nas linhas).
    */
-  const explainSyndicComparableCents = useMemo((): number | undefined => {
-    if (!syndicValidation) return undefined;
-    const map = syndicValidation.expectedByUnit ?? {};
-    if (Object.keys(map).length === 0) return undefined;
-    const t = syndicValidation.expectedTotal;
-    return typeof t === "number" && Number.isFinite(t) ? t : undefined;
-  }, [syndicValidation]);
+  const explainSyndicComparableCents = useMemo(
+    () => buildExplainSyndicComparableCents(syndicValidation),
+    [syndicValidation],
+  );
 
   /** Soma da coluna «Crédito» tal como aparece na tabela (≠ soma dos `total` brutos da API quando recompomos síndico/gás no cliente). */
-  const explainDisplayedCreditTotal = useMemo(() => {
-    if (!explainSummary) return null;
-    const useEqualSyndicRecompute = syndicValidation?.enabled === true;
+  const explainDisplayedCreditTotal = useMemo(
+    () => buildDisplayedCreditTotal(explainSummary, syndicValidation),
+    [explainSummary, syndicValidation],
+  );
 
-    return explainSummary.units.reduce((sum, row) => {
-      if (useEqualSyndicRecompute) {
-        const displaySyndic = syndicValidation!.expectedByUnit[row.id] ?? row.syndic;
-        return sum + row.base + displaySyndic + row.extra + row.reserve + row.gas;
-      }
-      return sum + row.total;
-    }, 0);
-  }, [explainSummary, syndicValidation]);
+  const explainQuadraturaDifference = useMemo(
+    () => computeQuadraturaDifference(explainSummary, explainDisplayedCreditTotal),
+    [explainSummary, explainDisplayedCreditTotal],
+  );
 
-  const explainQuadraturaDifference = useMemo(() => {
-    if (!explainSummary || explainDisplayedCreditTotal === null) return null;
-    if (typeof explainSummary.totalCents !== "number") return explainSummary.explicitDifference ?? null;
-    return explainSummary.totalCents - explainDisplayedCreditTotal;
-  }, [
-    explainSummary,
-    explainDisplayedCreditTotal,
-  ]);
-
-  const aiInsights = useMemo(() => {
-    if (!explainSummary) return [];
-    const lines: string[] = [];
-    const quad =
-      typeof explainQuadraturaDifference === "number"
-        ? explainQuadraturaDifference
-        : explainSummary.explicitDifference;
-    if (typeof quad === "number") {
-      if (Math.abs(quad) <= 1) {
-        lines.push(
-          "Quadratura automática OK: o total do backend fecha com a soma da coluna Crédito exibida na tabela.",
-        );
-      } else {
-        lines.push(
-          `Atenção: diferença de ${formatCentsToPtBr(quad)} entre total do backend e soma da coluna Crédito (valores visíveis na validação).`,
-        );
-      }
-    }
-    const comparePairs: Array<{ key: "total" | "gas" | "syndic" | "extra" | "reserve" | "base"; label: string }> = [
-      { key: "total", label: "Total geral" },
-      { key: "gas", label: "Gás" },
-      { key: "syndic", label: "Síndico/Fração" },
-      { key: "extra", label: "Taxa extra" },
-      { key: "reserve", label: "Fundo de reserva" },
-      { key: "base", label: "Base EQUAL" },
-    ];
-    const syndicComparable =
-      typeof explainSyndicComparableCents === "number"
-        ? explainSyndicComparableCents
-        : explainSummary.componentMap.syndic;
-    const realMap = {
-      total: explainSummary.totalCents,
-      gas: explainSummary.componentMap.gas,
-      syndic: syndicComparable,
-      extra: explainSummary.componentMap.extra,
-      reserve: explainSummary.componentMap.reserve,
-      base: explainSummary.componentMap.base,
-    };
-    for (const item of comparePairs) {
-      const expected = expectedCents[item.key];
-      const actual = realMap[item.key];
-      if (typeof expected === "number" && typeof actual === "number") {
-        const delta = actual - expected;
-        if (Math.abs(delta) > 100) {
-          lines.push(`${item.label}: diferença de ${formatCentsToPtBr(delta)} vs objetivo informado.`);
-        }
-      }
-    }
-    if ((explainSummary.warnings?.length ?? 0) > 0) {
-      lines.push("Existem avisos de alocação no backend; revise a seção de avisos/não alocados.");
-    }
-    if (lines.length === 0) {
-      lines.push("Sem divergências óbvias com os dados preenchidos no comparador.");
-    }
-    return lines;
-  }, [expectedCents, explainSummary, explainQuadraturaDifference, explainSyndicComparableCents]);
+  const aiInsights = useMemo(
+    () =>
+      buildAiInsights(
+        expectedCents,
+        explainSummary,
+        explainQuadraturaDifference,
+        explainSyndicComparableCents,
+      ),
+    [expectedCents, explainSummary, explainQuadraturaDifference, explainSyndicComparableCents],
+  );
 
   const persistedSlipIdsForTargetMonth = useMemo(() => {
     if (!targetMonth) return [];
-    const key = `slips.generated.ids.${monthKey(targetMonth)}`;
+    const key = `slips.generated.ids.${ymFromDateLocal(targetMonth)}`;
     const raw = localStorage.getItem(key);
     if (!raw) return [];
     try {
@@ -1297,7 +783,7 @@ const Slips: React.FC = () => {
           "A geração não retornou IDs de boletos. Operação bloqueada para evitar sucesso sem rastreabilidade.",
         );
       }
-      localStorage.setItem(`slips.generated.ids.${monthKey(targetMonth)}`, JSON.stringify(generatedIds));
+      localStorage.setItem(`slips.generated.ids.${ymFromDateLocal(targetMonth)}`, JSON.stringify(generatedIds));
       await fetchSlipDetailsByIds(generatedIds);
 
       setSuccess(`Boletos para ${formattedMonth} gerados com sucesso!`);
