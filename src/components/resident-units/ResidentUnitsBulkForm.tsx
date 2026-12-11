@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { PlusIcon, TrashBinIcon } from "../../icons";
 import type { ParsedResidentUnitDraft } from "../../utils/parseBulkResidentUnitLines";
+import styles from "./ResidentUnitsBulkForm.module.scss";
 import {
   applyEqualFractionsToRows,
   createDefaultDraftRows,
@@ -13,8 +14,7 @@ import {
   type RowFieldErrors,
 } from "../../utils/residentUnitDraftForm";
 
-const inputClass =
-  "h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-brand-800";
+const inputClass = styles.input;
 
 interface ResidentUnitsBulkFormProps {
   onSubmit: (drafts: ParsedResidentUnitDraft[]) => Promise<void>;
@@ -127,28 +127,28 @@ export default function ResidentUnitsBulkForm({
   const displayError = externalError ?? formError;
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} className={styles.form}>
       {displayError && (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-900/20 dark:text-red-300">
+        <div className={styles.formError}>
           {displayError}
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={styles.actionsRow}>
         <button
           type="button"
           onClick={addRow}
           disabled={isSubmitting}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/[0.03]"
+          className={styles.btnSecondary}
         >
-          <PlusIcon className="size-4" />
+          <PlusIcon className={styles.iconSm} />
           Adicionar unidade
         </button>
         <button
           type="button"
           onClick={handleEqualSplit}
           disabled={isSubmitting || filledCount === 0}
-          className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-800 dark:bg-brand-900/20 dark:text-brand-300"
+          className={styles.btnBrandSoft}
         >
           Repartir frações igualmente
         </button>
@@ -156,7 +156,7 @@ export default function ResidentUnitsBulkForm({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={isSubmitting}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+          className={styles.btnSecondaryText}
         >
           Importar .txt
         </button>
@@ -164,28 +164,28 @@ export default function ResidentUnitsBulkForm({
           ref={fileInputRef}
           type="file"
           accept=".txt,.csv"
-          className="hidden"
+          className={styles.hiddenInput}
           onChange={handleFileImport}
         />
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
-        <table className="min-w-full text-sm">
+      <div className={styles.tableShell}>
+        <table className={styles.table}>
           <thead>
-            <tr className="border-b border-gray-200 bg-gray-50 text-left dark:border-gray-700 dark:bg-gray-800/50">
-              <th className="px-3 py-2.5 font-medium text-gray-600 dark:text-gray-400">
+            <tr className={styles.tableHeadRow}>
+              <th className={styles.th}>
                 Unidade
               </th>
-              <th className="px-3 py-2.5 font-medium text-gray-600 dark:text-gray-400">
+              <th className={styles.th}>
                 Fração ideal
               </th>
-              <th className="px-3 py-2.5 font-medium text-gray-600 dark:text-gray-400">
+              <th className={styles.th}>
                 E-mail do morador
               </th>
-              <th className="px-3 py-2.5 font-medium text-gray-600 dark:text-gray-400">
-                Nome <span className="font-normal text-gray-400">(opc.)</span>
+              <th className={styles.th}>
+                Nome <span className={styles.thOptional}>(opc.)</span>
               </th>
-              <th className="px-3 py-2.5 w-12" aria-label="Ações" />
+              <th className={`${styles.th} ${styles.thNarrow}`} aria-label="Ações" />
             </tr>
           </thead>
           <tbody>
@@ -194,9 +194,9 @@ export default function ResidentUnitsBulkForm({
               return (
                 <tr
                   key={row.key}
-                  className="border-b border-gray-100 last:border-0 dark:border-gray-800"
+                  className={styles.tableRow}
                 >
-                  <td className="px-3 py-2 align-top">
+                  <td className={styles.td}>
                     <input
                       type="text"
                       value={row.unit}
@@ -207,19 +207,19 @@ export default function ResidentUnitsBulkForm({
                       maxLength={10}
                       disabled={isSubmitting}
                       aria-invalid={!!errs?.unit}
-                      className={`${inputClass} ${errs?.unit ? "border-red-400 focus:border-red-400 focus:ring-red-500/20" : ""}`}
+                      className={`${inputClass} ${errs?.unit ? styles.inputError : ""}`}
                     />
                     {errs?.unit ? (
-                      <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                      <p className={styles.errorText}>
                         {errs.unit}
                       </p>
                     ) : (
-                      <p className="mt-1 text-xs text-gray-400">
+                      <p className={styles.hintText}>
                         Máx. 10 caracteres
                       </p>
                     )}
                   </td>
-                  <td className="px-3 py-2 align-top">
+                  <td className={styles.td}>
                     <input
                       type="text"
                       inputMode="decimal"
@@ -230,15 +230,15 @@ export default function ResidentUnitsBulkForm({
                       placeholder="0,2576"
                       disabled={isSubmitting}
                       aria-invalid={!!errs?.idealFraction}
-                      className={`${inputClass} ${errs?.idealFraction ? "border-red-400 focus:border-red-400 focus:ring-red-500/20" : ""}`}
+                      className={`${inputClass} ${errs?.idealFraction ? styles.inputError : ""}`}
                     />
                     {errs?.idealFraction ? (
-                      <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                      <p className={styles.errorText}>
                         {errs.idealFraction}
                       </p>
                     ) : null}
                   </td>
-                  <td className="px-3 py-2 align-top">
+                  <td className={styles.td}>
                     <input
                       type="email"
                       value={row.email}
@@ -248,15 +248,15 @@ export default function ResidentUnitsBulkForm({
                       placeholder="morador@exemplo.com"
                       disabled={isSubmitting}
                       aria-invalid={!!errs?.email}
-                      className={`${inputClass} ${errs?.email ? "border-red-400 focus:border-red-400 focus:ring-red-500/20" : ""}`}
+                      className={`${inputClass} ${errs?.email ? styles.inputError : ""}`}
                     />
                     {errs?.email ? (
-                      <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                      <p className={styles.errorText}>
                         {errs.email}
                       </p>
                     ) : null}
                   </td>
-                  <td className="px-3 py-2 align-top">
+                  <td className={styles.td}>
                     <input
                       type="text"
                       value={row.name}
@@ -268,15 +268,15 @@ export default function ResidentUnitsBulkForm({
                       className={inputClass}
                     />
                   </td>
-                  <td className="px-2 py-2 align-top">
+                  <td className={styles.tdTight}>
                     <button
                       type="button"
                       onClick={() => removeRow(row.key)}
                       disabled={isSubmitting || rows.length <= 1}
-                      className="mt-1 rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-red-600 disabled:opacity-30 dark:hover:bg-gray-800"
+                      className={styles.removeBtn}
                       title="Remover linha"
                     >
-                      <TrashBinIcon className="size-4" />
+                      <TrashBinIcon className={styles.iconSm} />
                     </button>
                   </td>
                 </tr>
@@ -287,11 +287,7 @@ export default function ResidentUnitsBulkForm({
       </div>
 
       <div
-        className={`flex items-center justify-between rounded-lg px-4 py-2.5 text-sm ${
-          sumOk
-            ? "bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300"
-            : "bg-amber-50 text-amber-900 dark:bg-amber-900/20 dark:text-amber-200"
-        }`}
+        className={`${styles.sumBanner} ${sumOk ? styles.sumOk : styles.sumWarn}`}
       >
         <span>
           Soma das frações:{" "}
@@ -305,7 +301,7 @@ export default function ResidentUnitsBulkForm({
       <button
         type="submit"
         disabled={isSubmitting || filledCount === 0}
-        className="w-full rounded-lg bg-brand-500 px-4 py-3 text-sm font-medium text-white hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
+        className={styles.submitBtn}
       >
         {isSubmitting ? "A registar…" : submitLabel}
       </button>

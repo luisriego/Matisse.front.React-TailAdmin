@@ -1,0 +1,350 @@
+@use "../../styles/mixins" as *;
+
+// ResidentUnitsBulkForm — bulk resident-unit registration form.
+// Shared input styling extracted into the `field` mixin (all columns share it).
+
+// --- Shared field mixin -----------------------------------------------------------
+
+@mixin field {
+  height: 40px;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gray-300);
+  background-color: var(--color-white);
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-800);
+
+  &::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-brand-300);
+    box-shadow: 0 0 0 3px rgb(70 95 255 / 0.2);
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background-color: var(--color-gray-900);
+    color: rgb(255 255 255 / 0.9);
+
+    &::placeholder {
+      color: rgb(255 255 255 / 0.3);
+    }
+
+    &:focus {
+      border-color: var(--color-brand-800);
+    }
+  }
+}
+
+.input {
+  @include field;
+}
+
+// Invalid state: error-colored border and focus ring (the form's legacy
+// `red-*` classes map onto the error palette).
+.inputError {
+  @include field;
+
+  border-color: var(--color-error-400);
+
+  &:focus {
+    border-color: var(--color-error-400);
+    box-shadow: 0 0 0 3px rgb(240 68 56 / 0.2);
+  }
+}
+
+// --- Layout -------------------------------------------------------------------------
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.formError {
+  border-radius: var(--radius-sm);
+  background-color: var(--color-error-50);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-error-800);
+
+  .dark & {
+    background-color: rgb(122 39 26 / 0.2);
+    color: var(--color-error-300);
+  }
+}
+
+.actionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+// --- Toolbar buttons ------------------------------------------------------------------
+
+// Secondary button (neutral border). Shared by "Adicionar unidade" and
+// "Importar .txt"; the latter drops the medium weight via `.btnSecondaryText`.
+@mixin secondaryBtn {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gray-300);
+  background-color: var(--color-white);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-700);
+
+  &:hover {
+    background-color: var(--color-gray-50);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background-color: var(--color-gray-800);
+    color: var(--color-gray-300);
+
+    &:hover {
+      background-color: rgb(255 255 255 / 0.03);
+    }
+  }
+}
+
+.btnSecondary {
+  @include secondaryBtn;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--font-weight-medium);
+
+  .dark & {
+    color: var(--color-gray-300);
+  }
+}
+
+.btnSecondaryText {
+  @include secondaryBtn;
+
+  color: var(--color-gray-600);
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.btnBrandSoft {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-brand-200);
+  background-color: var(--color-brand-50);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-brand-700);
+
+  &:hover {
+    background-color: var(--color-brand-100);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .dark & {
+    border-color: var(--color-brand-800);
+    background-color: rgb(38 46 137 / 0.2);
+    color: var(--color-brand-300);
+  }
+}
+
+.iconSm {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.hiddenInput {
+  display: none;
+}
+
+// --- Table -----------------------------------------------------------------------------
+
+.tableShell {
+  overflow-x: auto;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-gray-200);
+
+  .dark & {
+    border-color: var(--color-gray-700);
+  }
+}
+
+.table {
+  min-width: 100%;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+}
+
+.tableHeadRow {
+  border-bottom: 1px solid var(--color-gray-200);
+  background-color: var(--color-gray-50);
+  text-align: left;
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background-color: rgb(29 41 57 / 0.5);
+  }
+}
+
+.th {
+  padding: 10px var(--space-3);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-600);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.thNarrow {
+  width: var(--space-12);
+}
+
+.thOptional {
+  font-weight: 400;
+  color: var(--color-gray-400);
+}
+
+.tableRow {
+  border-bottom: 1px solid var(--color-gray-100);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  .dark & {
+    border-color: var(--color-gray-800);
+  }
+}
+
+.td {
+  padding: var(--space-2) var(--space-3);
+  vertical-align: top;
+}
+
+.tdTight {
+  padding: var(--space-2);
+  vertical-align: top;
+}
+
+.errorText {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: var(--color-error-600);
+
+  .dark & {
+    color: var(--color-error-400);
+  }
+}
+
+.hintText {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-400);
+}
+
+.removeBtn {
+  margin-top: var(--space-1);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  color: var(--color-gray-400);
+
+  &:hover {
+    background-color: var(--color-gray-100);
+    color: var(--color-error-600);
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .dark & {
+    &:hover {
+      background-color: var(--color-gray-800);
+    }
+  }
+}
+
+// --- Fraction sum banner --------------------------------------------------------------
+
+.sumBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--radius-sm);
+  padding: 10px var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+}
+
+.sumOk {
+  background-color: var(--color-success-50);
+  color: var(--color-success-800);
+
+  .dark & {
+    background-color: rgb(5 79 49 / 0.2);
+    color: var(--color-success-300);
+  }
+}
+
+// Legacy `amber-*` classes map onto the warning palette.
+.sumWarn {
+  background-color: var(--color-warning-50);
+  color: var(--color-warning-900);
+
+  .dark & {
+    background-color: rgb(78 29 9 / 0.2);
+    color: var(--color-warning-200);
+  }
+}
+
+// --- Submit button ---------------------------------------------------------------------
+
+.submitBtn {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-brand-500);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-white);
+
+  &:hover {
+    background-color: var(--color-brand-600);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
