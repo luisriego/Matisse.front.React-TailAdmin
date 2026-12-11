@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import styles from "./SetupWizard.module.scss";
 import AddAccountModal from "../modal/AddAccountModal";
 import ResidentUnitsBulkForm from "../resident-units/ResidentUnitsBulkForm";
 import { fetchActiveResidentUnits } from "../../utils/fetchActiveResidentUnits";
@@ -23,19 +24,15 @@ interface SetupWizardProps {
 
 function StepIndicator({ current }: { current: SetupBasicStep }) {
   return (
-    <ol className="flex flex-wrap gap-2 justify-center mb-8">
+    <ol className={styles.steps}>
       {SETUP_STEP_LABELS.map((label, index) => {
         const done = index < current;
         const active = index === current;
         return (
           <li
             key={label}
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              active
-                ? "bg-brand-500 text-white"
-                : done
-                  ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                  : "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
+            className={`${styles.stepChip} ${
+              active ? styles.stepChipActive : done ? styles.stepChipDone : ""
             }`}
           >
             {index + 1}. {label}
@@ -100,26 +97,26 @@ function UnitsStep({
 
   if (existingUnits.length > 0) {
     return (
-      <div className="max-w-2xl mx-auto">
-        <h2 className="text-xl font-semibold text-gray-800 dark:text-white/90 mb-2">
+      <div className={styles.shellNarrow}>
+        <h2 className={styles.stepTitle}>
           Passo 1 — Unidades residenciais
         </h2>
-        <div className="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300">
+        <div className={styles.successBanner}>
           {existingUnits.length} unidade(s) registada(s) no condomínio.
         </div>
-        <div className="mb-6 overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
-          <table className="min-w-full text-sm">
+        <div className={styles.tableShell}>
+          <table className={styles.table}>
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50 text-left dark:border-gray-700 dark:bg-gray-800/50">
-                <th className="px-4 py-2 font-medium text-gray-600 dark:text-gray-400">Unidade</th>
-                <th className="px-4 py-2 font-medium text-gray-600 dark:text-gray-400">Fração ideal</th>
+              <tr className={styles.tableHeadRow}>
+                <th className={styles.th}>Unidade</th>
+                <th className={styles.th}>Fração ideal</th>
               </tr>
             </thead>
             <tbody>
               {existingUnits.map((u) => (
-                <tr key={u.id} className="border-b border-gray-100 last:border-0 dark:border-gray-800">
-                  <td className="px-4 py-2 text-gray-800 dark:text-gray-200">{u.unit}</td>
-                  <td className="px-4 py-2 text-gray-500 dark:text-gray-400">
+                <tr key={u.id} className={styles.tableRow}>
+                  <td className={styles.td}>{u.unit}</td>
+                  <td className={styles.tdMuted}>
                     {u.idealFraction.toLocaleString("pt-BR", {
                       minimumFractionDigits: 4,
                       maximumFractionDigits: 6,
@@ -133,7 +130,7 @@ function UnitsStep({
         <button
           type="button"
           onClick={() => onSuccess(existingUnits.length)}
-          className="w-full px-4 py-3 text-sm font-medium text-white rounded-lg bg-brand-500 hover:bg-brand-600"
+          className={styles.btnPrimaryFull}
         >
           Continuar para tipos de receita e despesa
         </button>
@@ -142,20 +139,20 @@ function UnitsStep({
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <h2 className="text-xl font-semibold text-gray-800 dark:text-white/90 mb-2">
+    <div className={styles.shellNarrow}>
+      <h2 className={styles.stepTitle}>
         Passo 1 — Unidades residenciais
       </h2>
-      <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+      <p className={styles.stepSubtitle}>
         Registe cada unidade com fração ideal e e-mail do morador (convite por
         correio). A soma das frações deve ser 1,0000. Importação em texto:{" "}
-        <span className="font-mono text-xs">
+        <span className={styles.monoXs}>
           Apto. 401 - 0,145678 - email@dominio.com
         </span>
       </p>
 
       {info && (
-        <div className="mb-4 p-3 text-sm text-blue-800 rounded-lg bg-blue-50 dark:bg-blue-900/20 dark:text-blue-300">
+        <div className={styles.infoBanner}>
           {info}
         </div>
       )}
@@ -200,39 +197,31 @@ function TypesStep({
   }, [allOk, onContinue]);
 
   return (
-    <div className="max-w-xl mx-auto">
-      <h2 className="text-xl font-semibold text-gray-800 dark:text-white/90 mb-2">
+    <div className={styles.shell}>
+      <h2 className={styles.stepTitle}>
         Passo 2 — Tipos de ingreso y gasto
       </h2>
-      <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+      <p className={styles.stepSubtitle}>
         O servidor deve disponibilizar catálogos de tipos (seed/migrations Symfony).
         Sem tipos, não é possível registar movimentos no condomínio.
       </p>
 
-      <ul className="mb-6 space-y-3">
+      <ul className={styles.typeList}>
         <li
-          className={`flex items-center justify-between rounded-lg border px-4 py-3 text-sm ${
-            expenseOk
-              ? "border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300"
-              : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
-          }`}
+          className={`${styles.typeItem} ${expenseOk ? styles.typeItemOk : styles.typeItemPending}`}
         >
           <span>Tipos de gasto</span>
-          <span className="font-medium">
+          <span className={styles.typeValue}>
             {expenseOk
               ? `${catalogs.expenseTypes.length} tipo(s)`
               : "Pendente"}
           </span>
         </li>
         <li
-          className={`flex items-center justify-between rounded-lg border px-4 py-3 text-sm ${
-            incomeOk
-              ? "border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300"
-              : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
-          }`}
+          className={`${styles.typeItem} ${incomeOk ? styles.typeItemOk : styles.typeItemPending}`}
         >
           <span>Tipos de ingreso</span>
-          <span className="font-medium">
+          <span className={styles.typeValue}>
             {incomeOk
               ? `${catalogs.incomeTypes.length} tipo(s)`
               : "Pendente"}
@@ -241,13 +230,13 @@ function TypesStep({
       </ul>
 
       {!incomeOk && catalogs.incomeTypesHint && (
-        <p className="mb-4 text-sm text-red-600 dark:text-red-400">
+        <p className={styles.errorText}>
           {catalogs.incomeTypesHint}
         </p>
       )}
 
       {!allOk && (
-        <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
+        <p className={styles.hintText}>
           Se acabou de inicializar a base de dados, execute o seed do backend e
           clique em «Verificar novamente».
         </p>
@@ -257,7 +246,7 @@ function TypesStep({
         type="button"
         onClick={() => void handleAction()}
         disabled={refreshing}
-        className="w-full px-4 py-3 text-sm font-medium text-white rounded-lg bg-brand-500 hover:bg-brand-600 disabled:opacity-50"
+        className={styles.btnPrimaryFull}
       >
         {refreshing
           ? "A verificar…"
@@ -279,36 +268,36 @@ function AccountsStep({
   const [modalOpen, setModalOpen] = useState(catalogs.accounts.length === 0);
 
   return (
-    <div className="max-w-xl mx-auto">
-      <h2 className="text-xl font-semibold text-gray-800 dark:text-white/90 mb-2">
+    <div className={styles.shell}>
+      <h2 className={styles.stepTitle}>
         Passo 3 — Contas contábeis
       </h2>
-      <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+      <p className={styles.stepSubtitle}>
         Cadastre pelo menos uma conta (caixa, banco, etc.) com saldo inicial.
       </p>
 
       {catalogs.accounts.length > 0 ? (
-        <ul className="mb-6 space-y-2">
+        <ul className={styles.accountList}>
           {catalogs.accounts.map((a) => (
             <li
               key={a.id}
-              className="rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300"
+              className={styles.accountItem}
             >
               {a.name}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mb-4 text-sm text-amber-700 dark:text-amber-300">
+        <p className={styles.warningText}>
           Nenhuma conta registada ainda.
         </p>
       )}
 
-      <div className="flex flex-col gap-3">
+      <div className={styles.actionStack}>
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="w-full px-4 py-3 text-sm font-medium text-white rounded-lg bg-brand-500 hover:bg-brand-600"
+          className={styles.btnPrimaryFull}
         >
           {catalogs.accounts.length === 0
             ? "Registrar primeira conta"
@@ -318,7 +307,7 @@ function AccountsStep({
           <button
             type="button"
             onClick={() => void onRefresh()}
-            className="w-full px-4 py-3 text-sm font-medium rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            className={styles.btnSecondaryFull}
           >
             Concluir configuração inicial
           </button>
@@ -375,40 +364,40 @@ export default function SetupWizard({
 
   return (
     <div
-      className="fixed inset-0 z-[99999] flex flex-col overflow-y-auto bg-gray-50 dark:bg-gray-950"
+      className={styles.overlay}
       role="dialog"
       aria-modal="true"
       aria-labelledby="setup-wizard-title"
     >
       {refreshing && (
-        <div className="absolute inset-x-0 top-0 z-10 h-1 overflow-hidden bg-brand-100 dark:bg-brand-900/30">
-          <div className="h-full w-1/3 animate-pulse bg-brand-500" />
+        <div className={styles.progressTrack}>
+          <div className={styles.progressBar} />
         </div>
       )}
-      <header className="border-b border-gray-200 bg-white px-6 py-5 dark:border-gray-800 dark:bg-gray-900">
+      <header className={styles.header}>
         <h1
           id="setup-wizard-title"
-          className="text-center text-2xl font-bold text-gray-800 dark:text-white/90"
+          className={styles.title}
         >
           Configuração inicial do condomínio
         </h1>
-        <p className="mt-2 text-center text-sm text-gray-500 dark:text-gray-400">
+        <p className={styles.subtitle}>
           Complete os passos obrigatórios. Não é possível usar a aplicação até
           registar unidades, tipos, contas e demais dados básicos.
         </p>
         {bannerMessage && (
-          <p className="mt-3 text-center text-sm text-brand-600 dark:text-brand-400">
+          <p className={styles.brandText}>
             {bannerMessage}
           </p>
         )}
         {missing.length > 0 && (
-          <p className="mt-2 text-center text-xs text-amber-700 dark:text-amber-300">
+          <p className={styles.missingText}>
             Pendente: {missing.join(", ")}
           </p>
         )}
       </header>
 
-      <main className="flex-1 px-4 py-8 md:px-8">
+      <main className={styles.main}>
         <StepIndicator current={step} />
 
         {step === 0 && (
