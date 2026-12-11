@@ -231,9 +231,6 @@ function getDominantPeriod(lines: Array<{ postedAt: string }>): string | null {
     if (count > maxCount || (count === maxCount && selected !== null && period > selected)) {
       selected = period;
       maxCount = count;
-    } else if (count > maxCount) {
-      selected = period;
-      maxCount = count;
     }
   }
   return selected;
@@ -437,7 +434,7 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
         try {
           parsedRoot = JSON.parse(text);
         } catch {
-          
+          // Non-JSON response body: keep parsedRoot null.
         }
       }
       const inner = unwrapApiEnvelope(parsedRoot) as
@@ -767,7 +764,7 @@ const BankStatementImportModal: React.FC<BankStatementImportModalProps> = ({
         try {
           parsedRoot = JSON.parse(text);
         } catch {
-          
+          // Non-JSON response body: keep parsedRoot null.
         }
       }
       const bodyRaw = unwrapApiEnvelope(parsedRoot);
