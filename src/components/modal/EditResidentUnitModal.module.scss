@@ -1,0 +1,293 @@
+@use "../../styles/mixins" as *;
+
+// EditResidentUnitModal — resident unit profile edit form inside the shared
+// Modal panel.
+
+// --- Layout -------------------------------------------------------------------------
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+// Section heading for the recipients area.
+.sectionHeading {
+  font-size: var(--font-size-lg);
+  line-height: var(--font-size-lg--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-900);
+
+  .dark & {
+    color: var(--color-white);
+  }
+}
+
+// --- Fields ---------------------------------------------------------------------------
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  @include respond("md") {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.fieldGridEnd {
+  margin-top: var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: end;
+
+  @include respond("md") {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.colSpan1 {
+  @include respond("md") {
+    grid-column: span 1 / span 1;
+  }
+}
+
+.label {
+  display: block;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-300);
+  }
+}
+
+.labelXs {
+  display: block;
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-300);
+  }
+}
+
+// Compact text input (unit type / address lines / recipient fields). The
+// legacy recipe only sets the border color, and Tailwind preflight resets
+// border width to 0 — so no visible border here, reproduced faithfully.
+.input {
+  margin-top: var(--space-1);
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  border-radius: var(--radius-xs);
+
+  .dark & {
+    background-color: var(--color-gray-700);
+  }
+}
+
+// Standard input with visible border and focus ring (building / unit /
+// meter / ideal fraction).
+.inputBordered {
+  margin-top: var(--space-1);
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-xs);
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 3px rgb(70 95 255 / 0.2);
+  }
+
+  .dark & {
+    background-color: var(--color-gray-800);
+    border-color: var(--color-gray-600);
+    color: var(--color-white);
+
+    &:focus {
+      border-color: var(--color-brand-500);
+    }
+  }
+}
+
+.inputBorderedDisabled {
+  @extend .inputBordered;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+// --- Recipients ------------------------------------------------------------------------
+
+.recipientPanel {
+  border-top: 1px solid var(--color-gray-200);
+  padding-top: var(--space-6);
+
+  .dark & {
+    border-color: var(--color-gray-700);
+  }
+}
+
+.recipientList {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.recipientRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-gray-50);
+
+  .dark & {
+    background-color: var(--color-gray-800);
+  }
+}
+
+.recipientName {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: var(--color-white);
+  }
+}
+
+.removeBtn {
+  color: var(--color-gray-400);
+
+  &:hover {
+    color: var(--color-error-500);
+  }
+}
+
+.iconSm {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+// --- Hints and errors ---------------------------------------------------------------------
+
+.hint {
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.hintMt {
+  @extend .hint;
+
+  margin-top: var(--space-1);
+}
+
+.warnHint {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  // Legacy amber-600/400 mapped to the warning scale (no amber tokens exist).
+  color: var(--color-warning-600);
+
+  .dark & {
+    color: var(--color-warning-400);
+  }
+}
+
+.errorTextBlock {
+  margin-top: var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  // Legacy red-600 mapped to the error scale (no red tokens exist).
+  color: var(--color-error-600);
+}
+
+// --- Buttons and actions ---------------------------------------------------------------------
+
+@mixin btn {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-sm);
+}
+
+.btnBrand {
+  @include btn;
+
+  width: 100%;
+  background-color: var(--color-brand-500);
+  color: var(--color-white);
+
+  &:hover {
+    background-color: var(--color-brand-600);
+  }
+}
+
+.btnBrandSubmit {
+  @include btn;
+
+  background-color: var(--color-brand-500);
+  color: var(--color-white);
+
+  &:hover {
+    background-color: var(--color-brand-600);
+  }
+
+  &:disabled {
+    background-color: var(--color-brand-300);
+    cursor: not-allowed;
+  }
+}
+
+.btnCancel {
+  @include btn;
+
+  background-color: var(--color-gray-100);
+  color: var(--color-gray-700);
+
+  &:hover {
+    background-color: var(--color-gray-200);
+  }
+
+  .dark & {
+    background-color: var(--color-gray-700);
+    color: var(--color-gray-200);
+
+    &:hover {
+      background-color: var(--color-gray-600);
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+}
