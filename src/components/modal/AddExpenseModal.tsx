@@ -6,6 +6,7 @@ import ErrorAlert from '../common/alerts/ErrorAlert';
 import DatePicker from '../form/date-picker';
 import { Hook } from 'flatpickr/dist/types/options';
 import { extractApiErrorMessage } from '../../utils/extractApiErrorMessage';
+import styles from './AddExpenseModal.module.scss';
 
 interface ExpenseType {
   id: string;
@@ -120,7 +121,7 @@ const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
 
       let endpoint = '/api/v1/expenses/enter';
       let method = 'PUT';
-      let payload: any;
+      let payload: Record<string, unknown>;
 
       if (isRecurring) {
         endpoint = '/api/v1/recurring-expenses/create';
@@ -187,8 +188,8 @@ const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
       setTimeout(() => {
         onClose();
       }, 1000);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -196,35 +197,31 @@ const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Registrar Nova Despesa" width="3xl">
-        <div className="mb-6 flex items-center gap-2 rounded-lg bg-gray-100 p-1.5 dark:bg-gray-800">
+        <div className={styles.toggleGroup}>
           <button
             type="button"
             onClick={() => setIsRecurring(false)}
-            className={`w-full rounded-md px-5 py-2.5 text-sm font-medium transition-colors ${
-              !isRecurring ? 'bg-white text-gray-800 shadow-sm dark:bg-gray-700 dark:text-white' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white'
-            }`}
+            className={`${styles.toggleBtn} ${!isRecurring ? styles.toggleBtnActive : ""}`}
           >
             Gasto Único
           </button>
           <button
             type="button"
             onClick={() => setIsRecurring(true)}
-            className={`w-full rounded-md px-5 py-2.5 text-sm font-medium transition-colors ${
-              isRecurring ? 'bg-white text-gray-800 shadow-sm dark:bg-gray-700 dark:text-white' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white'
-            }`}
+            className={`${styles.toggleBtn} ${isRecurring ? styles.toggleBtnActive : ""}`}
           >
             Gasto Recorrente
           </button>
         </div>
-        <form className="flex flex-col" onSubmit={handleSubmit}>
-          <div className="custom-scrollbar h-[450px] overflow-y-auto px-2 pb-3">
-            <div className="mt-1">
-              <h5 className="mb-5 text-lg font-medium text-gray-800 dark:text-white/90 lg:mb-6">Detalhes da Despesa</h5>
-              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-4"> 
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <div className={`custom-scrollbar ${styles.scrollArea}`}>
+            <div className={styles.section}>
+              <h5 className={styles.sectionTitle}>Detalhes da Despesa</h5>
+              <div className={styles.fieldGrid}> 
 
-                <div className="sm:col-span-2"> 
-                  <label htmlFor="amount" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Monto (R$)</label>
-                  <div className="flex items-center gap-2">
+                <div className={styles.colSpan2}> 
+                  <label htmlFor="amount" className={styles.label}>Monto (R$)</label>
+                  <div className={styles.inputRow}>
                     <input
                       type="number"
                       id="amount"
@@ -232,33 +229,33 @@ const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                       onChange={(e) => setAmount(e.target.value)}
                       required={!isRecurring} 
                       step="0.01"
-                      className="h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+                      className={styles.field}
                       placeholder="150.50"
                     />
                   </div>
                 </div>
 
                 {isRecurring && (
-                  <div className="sm:col-span-1 flex items-end pb-1"> 
+                  <div className={styles.colSpan1Bottom}> 
                     <input
                       type="checkbox"
                       id="hasPredefinedAmount"
                       checked={hasPredefinedAmount}
                       onChange={(e) => setHasPredefinedAmount(e.target.checked)}
                       disabled={!amount || parseFloat(amount) === 0} 
-                      className="w-4 h-4 text-brand-600 border-gray-300 rounded focus:ring-brand-500"
+                      className={styles.checkbox}
                     />
-                    <label htmlFor="hasPredefinedAmount" className="ml-2 text-sm text-gray-700 dark:text-gray-400">Valor Predefinido?</label>
+                    <label htmlFor="hasPredefinedAmount" className={styles.checkboxLabel}>Valor Predefinido?</label>
                   </div>
                 )}
 
                 {isRecurring ? (
-                  <div className="sm:col-span-1"> 
-                    <label htmlFor="dueDay" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Dia Vto.</label>
-                    <input type="number" id="dueDay" value={dueDay} onChange={(e) => setDueDay(e.target.value === '' ? '' : parseInt(e.target.value, 10))} required min="1" max="31" className="h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800" />
+                  <div className={styles.colSpan1}> 
+                    <label htmlFor="dueDay" className={styles.label}>Dia Vto.</label>
+                    <input type="number" id="dueDay" value={dueDay} onChange={(e) => setDueDay(e.target.value === '' ? '' : parseInt(e.target.value, 10))} required min="1" max="31" className={styles.field} />
                   </div>
                 ) : (
-                  <div className="sm:col-span-2"> 
+                  <div className={styles.colSpan2}> 
                     <DatePicker
                       id="expense-date"
                       label="Data da Despesa"
@@ -269,26 +266,26 @@ const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                   </div>
                 )}
 
-                <div className="sm:col-span-2"> 
-                  <label htmlFor="expenseType" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Tipo de Despesa</label>
-                  <select id="expenseType" value={expenseTypeId} onChange={(e) => setExpenseTypeId(e.target.value)} required className="h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
+                <div className={styles.colSpan2}> 
+                  <label htmlFor="expenseType" className={styles.label}>Tipo de Despesa</label>
+                  <select id="expenseType" value={expenseTypeId} onChange={(e) => setExpenseTypeId(e.target.value)} required className={styles.field}>
                     <option value="">Selecione um tipo</option>
                     {expenseTypes.map(type => <option key={type.id} value={type.id}>{type.name}</option>)}
                   </select>
                 </div>
 
-                <div className="sm:col-span-2"> 
-                  <label htmlFor="account" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Conta</label>
-                  <select id="account" value={accountId} onChange={(e) => setAccountId(e.target.value)} required className="h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
+                <div className={styles.colSpan2}> 
+                  <label htmlFor="account" className={styles.label}>Conta</label>
+                  <select id="account" value={accountId} onChange={(e) => setAccountId(e.target.value)} required className={styles.field}>
                     <option value="">Selecione uma conta</option>
                     {accounts.map(acc => <option key={acc.id} value={acc.id}>{acc.name}</option>)}
                   </select>
                 </div>
 
                 {!isRecurring && (
-                    <div className="sm:col-span-4 mt-5"> 
-                      <label htmlFor="residentUnit" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Unidade Residencial (Opcional)</label>
-                      <select id="residentUnit" value={residentUnitId} onChange={(e) => setResidentUnitId(e.target.value)} className="h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
+                    <div className={styles.colSpan4Tall}> 
+                      <label htmlFor="residentUnit" className={styles.label}>Unidade Residencial (Opcional)</label>
+                      <select id="residentUnit" value={residentUnitId} onChange={(e) => setResidentUnitId(e.target.value)} className={styles.field}>
                         <option value="">Nenhuma / Geral</option>
                         {residentUnits.map(unit => <option key={unit.id} value={unit.id}>{unit.unit}</option>)}
                       </select>
@@ -296,40 +293,36 @@ const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                 )}
 
                 {isRecurring && (
-                  <div className="sm:col-span-4 mt-5"> 
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-400">Meses de Recorrência</label>
-                      <div className="flex items-center">
+                  <div className={styles.colSpan4Tall}> 
+                    <div className={styles.monthsHeader}>
+                      <label className={styles.labelInline}>Meses de Recorrência</label>
+                      <div className={styles.monthsRow}>
                         <input
                           type="checkbox"
                           id="selectAllMonths"
                           onChange={handleSelectAllMonths}
                           checked={allAvailableSelected}
-                          className="w-4 h-4 text-brand-600 border-gray-300 rounded focus:ring-brand-500"
+                          className={styles.checkbox}
                         />
-                        <label htmlFor="selectAllMonths" className="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                        <label htmlFor="selectAllMonths" className={styles.checkboxLabelTertiary}>
                           Todos
                         </label>
                       </div>
                     </div>
-                    <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6">
+                    <div className={styles.monthsGrid}>
                       {Array.from({ length: 12 }, (_, i) => i + 1).map(month => (
-                        <div key={month} className="flex items-center">
+                        <div key={month} className={styles.monthsRow}>
                           <input
                             type="checkbox"
                             id={`month-${month}`}
                             checked={monthsOfYear.includes(month)}
                             onChange={() => handleMonthChange(month)}
                             disabled={month < currentMonth}
-                            className="w-4 h-4 text-brand-600 border-gray-300 rounded focus:ring-brand-500 disabled:cursor-not-allowed"
+                            className={styles.checkbox}
                           />
                           <label
                             htmlFor={`month-${month}`}
-                            className={`ml-2 text-sm ${
-                              month < currentMonth
-                                ? 'text-gray-400 dark:text-gray-500'
-                                : 'text-gray-700 dark:text-gray-300'
-                            }`}
+                            className={`${styles.monthLabel} ${month < currentMonth ? styles.monthLabelDisabled : ""}`}
                           >
                             {new Date(0, month - 1).toLocaleString('pt-BR', { month: 'short' }).toUpperCase()}
                           </label>
@@ -339,18 +332,18 @@ const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                   </div>
                 )}
                 
-                <div className="sm:col-span-4 mt-5">
-                  <label htmlFor="description" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Descrição {isRecurring && '(Opcional)'}</label>
-                  <input type="text" id="description" value={description} onChange={(e) => setDescription(e.target.value)} required={!isRecurring} className="h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800" />
+                <div className={styles.colSpan4Tall}>
+                  <label htmlFor="description" className={styles.label}>Descrição {isRecurring && '(Opcional)'}</label>
+                  <input type="text" id="description" value={description} onChange={(e) => setDescription(e.target.value)} required={!isRecurring} className={styles.field} />
                 </div>
               </div>
             </div>
           </div>
           {error && <ErrorAlert message={error} />}
           {success && <SuccessAlert message={success} />}
-          <div className="flex items-center gap-3 px-2 mt-6 lg:justify-end">
-            <button type="button" onClick={onClose} className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm transition bg-white rounded-lg text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700 dark:hover:bg-white/[0.03] dark:hover:text-gray-300 ">Cancelar</button>
-            <button type="submit" disabled={loading} className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm transition rounded-lg bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 ">
+          <div className={styles.actions}>
+            <button type="button" onClick={onClose} className={styles.btnSecondary}>Cancelar</button>
+            <button type="submit" disabled={loading} className={styles.btnPrimary}>
               {loading ? 'Salvando...' : 'Salvar Despesa'}
             </button>
           </div>
