@@ -1,0 +1,183 @@
+@use "../../styles/mixins" as *;
+
+// AddGasConsumptionModal — gas reading edit dialog with previous/current
+// readings, computed total and amount to pay.
+
+// --- Body ---------------------------------------------------------------------------
+
+.body {
+  padding: var(--space-4);
+
+  > * + * {
+    margin-top: var(--space-4);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rowLabel {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.rowValue {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+// amber-700/300 are byte-identical to warning-700/300 — mapped to semantic tokens
+.missingText {
+  color: var(--color-warning-700);
+
+  .dark & {
+    color: var(--color-warning-300);
+  }
+}
+
+// amber-200/50/950 have no warning-* equivalent — legacy literals kept.
+// Dark: border-amber-900/50 -> rgb(122 46 14 / 0.5); bg-amber-950/30 -> rgb(78 29 9 / 0.3).
+.missingAlert {
+  border-radius: var(--radius-sm); // rounded-lg = 8px
+  border: 1px solid #fedf89; // legacy border-amber-200
+  background-color: #fffaeb; // legacy bg-amber-50
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: #4e1d09; // legacy text-amber-950
+
+  .dark & {
+    border-color: rgb(122 46 14 / 0.5);
+    background-color: rgb(78 29 9 / 0.3);
+    color: #fef0c7; // legacy dark:text-amber-100
+  }
+}
+
+// --- Current-reading input -------------------------------------------------------------
+
+.inputWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.readingInput {
+  height: 36px; // h-9
+  width: 128px; // w-32
+  appearance: none;
+  border-radius: var(--radius-sm); // rounded-lg = 8px
+  border: 1px solid var(--color-gray-300);
+  background-color: transparent;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  text-align: right;
+  box-shadow: var(--shadow-theme-xs);
+
+  &:focus {
+    outline: none;
+    // focus:ring-2 focus:ring-brand-500/50 — approximated with the shared
+    // focus shadow token (brand-500 @ 12% alpha, 4px spread).
+    box-shadow: var(--shadow-focus);
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background-color: var(--color-gray-900);
+  }
+}
+
+.inputHint {
+  margin-top: var(--space-1); // mt-1
+  font-size: 11px; // no font-size token for 11px
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+// --- Totals ------------------------------------------------------------------------------
+
+.totalLabel {
+  font-size: 16px; // text-base — no --font-size token for 16px
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.totalRow {
+  border-top: 1px solid var(--color-gray-200);
+  padding-top: var(--space-4);
+
+  .dark & {
+    border-color: var(--color-gray-700);
+  }
+}
+
+.valuePositive {
+  font-size: var(--font-size-lg);
+  line-height: var(--font-size-lg--line);
+  font-weight: var(--font-weight-bold);
+  color: #16a34a; // legacy green-600 — no green-* token in @theme
+}
+
+.valueWarning {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: #dc6803; // legacy yellow-600 — no yellow-* token in @theme
+}
+
+// --- Footer --------------------------------------------------------------------------------
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-gray-100);
+
+  .dark & {
+    border-color: var(--color-gray-800);
+  }
+}
+
+.saveBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  transition: color, background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); // transition (Tailwind defaults)
+  border-radius: var(--radius-sm); // rounded-lg = 8px
+  background-color: #22c55e; // legacy bg-green-500 — no green-* token in @theme
+  box-shadow: var(--shadow-theme-xs);
+  color: var(--color-white);
+
+  &:hover {
+    background-color: #16a34a; // legacy hover:bg-green-600
+  }
+
+  &:disabled {
+    background-color: var(--color-gray-400);
+  }
+}
