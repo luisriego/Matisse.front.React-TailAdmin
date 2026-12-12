@@ -1,0 +1,87 @@
+@use "../../styles/mixins" as *;
+
+// ExpensesCard — expense list card with import/create actions and states.
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@mixin btnBase {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  border-radius: var(--radius-sm); // rounded-lg (8px)
+  box-shadow: var(--shadow-theme-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.importBtn {
+  @include btnBase;
+
+  border: 1px solid var(--color-gray-300);
+  background-color: var(--color-white);
+  color: var(--color-gray-700);
+
+  &:hover {
+    background-color: var(--color-gray-50);
+  }
+
+  .dark & {
+    border-color: var(--color-gray-600);
+    background-color: var(--color-gray-800);
+    color: var(--color-gray-200);
+
+    &:hover {
+      background-color: var(--color-gray-700);
+    }
+  }
+}
+
+.addBtn {
+  @include btnBase;
+
+  background-color: var(--color-brand-500);
+  color: var(--color-white);
+
+  &:hover {
+    background-color: var(--color-brand-600);
+  }
+
+  &:disabled {
+    background-color: var(--color-brand-300);
+  }
+}
+
+.plusIcon {
+  display: flex;
+  align-items: center;
+}
+
+// --- Body states ---------------------------------------------------------------------------
+
+.loadingState {
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.errorState {
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--color-error-500);
+}
+
+.emptyState {
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--color-gray-500);
+}
