@@ -1,0 +1,291 @@
+@use "../../styles/mixins" as *;
+
+// SetInitialBalanceModal — initial account balance form with a discrepancy
+// preview panel inside the shared Modal panel.
+// Legacy red-500 / green-600 are mapped to the error/success semantic scales.
+
+// --- Shared field mixin -----------------------------------------------------------
+
+@mixin field {
+  height: 44px;
+  width: 100%;
+  appearance: none;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gray-300);
+  background: transparent;
+  padding: 10px var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-800);
+  box-shadow: var(--shadow-xs);
+
+  &::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  &:focus {
+    border-color: var(--color-brand-300);
+    box-shadow: 0 0 0 3px rgb(70 95 255 / 0.2);
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background: var(--color-gray-900);
+    color: rgb(255 255 255 / 0.9);
+
+    &::placeholder {
+      color: rgb(255 255 255 / 0.3);
+    }
+
+    &:focus {
+      border-color: var(--color-brand-800);
+    }
+  }
+}
+
+// --- Layout -------------------------------------------------------------------------
+
+// Inner scrollable body of the modal. The panel width comes from the Modal
+// `className` escape hatch (`w-3/4 max-w-[500px]`).
+// `no-scrollbar` is an app-defined utility (see index.css) kept as a literal class.
+.modalBody {
+  position: relative;
+  overflow-y: auto;
+  border-radius: 24px;
+  background-color: var(--color-white);
+  padding: var(--space-4);
+
+  .dark & {
+    background-color: var(--color-gray-900);
+  }
+
+  @include respond("lg") {
+    padding: 44px;
+  }
+}
+
+.modalHeader {
+  padding-left: var(--space-2);
+  padding-right: 56px;
+}
+
+.modalTitle {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-2xl);
+  line-height: var(--font-size-2xl--line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.modalSubtitle {
+  margin-bottom: var(--space-6);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+
+  @include respond("lg") {
+    margin-bottom: 28px;
+  }
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+}
+
+// `custom-scrollbar` is an app-defined utility kept as a literal class.
+.scrollArea {
+  height: 200px;
+  overflow-y: auto;
+  padding: 0 var(--space-2) var(--space-3);
+}
+
+.sectionGap {
+  margin-top: 28px;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  column-gap: var(--space-6);
+  row-gap: var(--space-5);
+}
+
+.colSpan1 {
+  grid-column: span 1 / span 1;
+}
+
+// --- Fields ---------------------------------------------------------------------------
+
+.label {
+  margin-bottom: 6px;
+  display: block;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.field {
+  @include field;
+}
+
+// --- Preview panel -------------------------------------------------------------------------
+
+.previewPanel {
+  margin-top: var(--space-5);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gray-200);
+  background: var(--color-gray-50);
+  padding: var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background: rgb(29 41 57 / 0.4);
+  }
+}
+
+.previewTitle {
+  margin-bottom: var(--space-2);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.previewSection {
+  margin-top: var(--space-2);
+}
+
+.previewEmphasis {
+  font-weight: var(--font-weight-medium);
+}
+
+.previewList {
+  list-style-type: disc;
+  padding-left: var(--space-5);
+}
+
+.confirmLabel {
+  margin-top: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+// --- Messages and actions ---------------------------------------------------------------------------
+
+// Legacy red-500 mapped to the error scale (no red tokens exist).
+.errorText {
+  margin-top: var(--space-4);
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-error-500);
+}
+
+// Legacy green-600 mapped to the success scale (no green tokens exist).
+.successText {
+  margin-top: var(--space-4);
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-success-600);
+}
+
+.actions {
+  margin-top: var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-2);
+
+  @include respond("lg") {
+    justify-content: flex-end;
+  }
+}
+
+@mixin btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  transition-property: color, background-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+}
+
+.btnSecondary {
+  @include btn;
+
+  background: var(--color-white);
+  color: var(--color-gray-700);
+  box-shadow: inset 0 0 0 1px var(--color-gray-300);
+
+  &:hover {
+    background: var(--color-gray-50);
+  }
+
+  .dark & {
+    background: var(--color-gray-800);
+    color: var(--color-gray-400);
+    box-shadow: inset 0 0 0 1px var(--color-gray-700);
+
+    &:hover {
+      background: rgb(255 255 255 / 0.03);
+      color: var(--color-gray-300);
+    }
+  }
+}
+
+.btnPrimary {
+  @include btn;
+
+  background: var(--color-brand-500);
+  color: var(--color-white);
+  box-shadow: var(--shadow-xs);
+
+  &:hover {
+    background: var(--color-brand-600);
+  }
+
+  &:disabled {
+    background: var(--color-brand-300);
+  }
+}
+
+.btnSuccess {
+  @include btn;
+
+  background: var(--color-success-500);
+  color: var(--color-white);
+  box-shadow: var(--shadow-xs);
+
+  &:hover {
+    background: var(--color-success-600);
+  }
+
+  &:disabled {
+    background: var(--color-gray-300);
+  }
+}

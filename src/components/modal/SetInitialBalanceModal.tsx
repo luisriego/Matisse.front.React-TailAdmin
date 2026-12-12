@@ -3,6 +3,7 @@ import { Modal } from '../ui/modal';
 import { Account } from '../../types/accountApi';
 import DatePicker from '../form/date-picker'; 
 import { formatDateYYYYMMDDLocal } from '../../utils/moneyParsing'; 
+import styles from './SetInitialBalanceModal.module.scss';
 
 interface SetInitialBalanceModalProps {
   isOpen: boolean;
@@ -254,19 +255,19 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} className="w-3/4 max-w-[500px]">
-      <div className="no-scrollbar relative overflow-y-auto rounded-3xl bg-white p-4 dark:bg-gray-900 lg:p-11">
-        <div className="px-2 pr-14">
-          <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">Definir Saldo Inicial</h4>
-          <p className="mb-6 text-sm text-gray-500 dark:text-gray-400 lg:mb-7">Defina o saldo inicial para a conta: {account.name}</p>
+      <div className={`no-scrollbar ${styles.modalBody}`}>
+        <div className={styles.modalHeader}>
+          <h4 className={styles.modalTitle}>Definir Saldo Inicial</h4>
+          <p className={styles.modalSubtitle}>Defina o saldo inicial para a conta: {account.name}</p>
         </div>
-        <form className="flex flex-col" onSubmit={loadPreview}>
-          <div className="custom-scrollbar h-[200px] overflow-y-auto px-2 pb-3">
-            <div className="mt-7">
-              <div className="grid grid-cols-1 gap-x-6 gap-y-5">
-                <div className="col-span-1">
-                  <label htmlFor="initial-balance-amount" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Valor</label>
+        <form className={styles.modalForm} onSubmit={loadPreview}>
+          <div className={`custom-scrollbar ${styles.scrollArea}`}>
+            <div className={styles.sectionGap}>
+              <div className={styles.fieldGrid}>
+                <div className={styles.colSpan1}>
+                  <label htmlFor="initial-balance-amount" className={styles.label}>Valor</label>
                   <input
-                    className=" h-11 w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3  dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30  bg-transparent text-gray-800 border-gray-300 focus:border-brand-300 focus:ring-brand-500/20 dark:border-gray-700  dark:focus:border-brand-800"
+                    className={styles.field}
                     type="number"
                     id="initial-balance-amount"
                     name="amount"
@@ -276,7 +277,7 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
                     required
                   />
                 </div>
-                <div className="col-span-1">
+                <div className={styles.colSpan1}>
                   <DatePicker
                     id="initial-balance-date"
                     label="Data"
@@ -292,8 +293,8 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
               </div>
             </div>
             {preview && (
-              <div className="mt-5 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm dark:border-gray-700 dark:bg-gray-800/40">
-                <h5 className="mb-2 font-semibold text-gray-800 dark:text-white/90">Preview do ajuste</h5>
+              <div className={styles.previewPanel}>
+                <h5 className={styles.previewTitle}>Preview do ajuste</h5>
                 <p>Saldo banco: <strong>{toCurrency(preview.bankBalanceInCents)}</strong></p>
                 <p>Soma por contas: <strong>{toCurrency(preview.accountsInputTotalInCents)}</strong></p>
                 <p>Discrepância: <strong>{toCurrency(preview.discrepancyInCents)}</strong></p>
@@ -301,9 +302,9 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
                   Absorção: <strong>{preview.absorptionOrder.length > 0 ? preview.absorptionOrder.join(' -> ') : 'principal -> taxa extra -> fundo reserva'}</strong>
                 </p>
                 {preview.absorbedBreakdown.length > 0 && (
-                  <div className="mt-2">
-                    <p className="font-medium">Como foi absorvido</p>
-                    <ul className="list-disc pl-5">
+                  <div className={styles.previewSection}>
+                    <p className={styles.previewEmphasis}>Como foi absorvido</p>
+                    <ul className={styles.previewList}>
                       {preview.absorbedBreakdown.map((item, idx) => (
                         <li key={`${item.accountName}-${idx}`}>
                           {item.accountName}: {toCurrency(item.absorbedInCents)}
@@ -313,9 +314,9 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
                   </div>
                 )}
                 {preview.finalBalances.length > 0 && (
-                  <div className="mt-2">
-                    <p className="font-medium">Saldos finais a persistir</p>
-                    <ul className="list-disc pl-5">
+                  <div className={styles.previewSection}>
+                    <p className={styles.previewEmphasis}>Saldos finais a persistir</p>
+                    <ul className={styles.previewList}>
                       {preview.finalBalances.map((item, idx) => (
                         <li key={`${item.accountName}-final-${idx}`}>
                           {item.accountName}: {toCurrency(item.finalBalanceInCents)}
@@ -324,7 +325,7 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
                     </ul>
                   </div>
                 )}
-                <label className="mt-3 flex items-center gap-2">
+                <label className={styles.confirmLabel}>
                   <input
                     type="checkbox"
                     checked={confirmUnderstood}
@@ -335,18 +336,18 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
               </div>
             )}
           </div>
-          {error && <p className="text-red-500 text-sm mt-4 px-2">{error}</p>}
-          {confirmTrace && <p className="text-green-600 text-sm mt-4 px-2">{confirmTrace}</p>}
-          <div className="flex items-center gap-3 px-2 mt-6 lg:justify-end">
-            <button type="button" onClick={onClose} className="inline-flex items-center justify-center gap-2 rounded-lg transition  px-4 py-3 text-sm bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700 dark:hover:bg-white/[0.03] dark:hover:text-gray-300 ">Cancelar</button>
-            <button type="submit" disabled={isPreviewLoading || isConfirmLoading} className="inline-flex items-center justify-center gap-2 rounded-lg transition  px-4 py-3 text-sm bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 ">
+          {error && <p className={styles.errorText}>{error}</p>}
+          {confirmTrace && <p className={styles.successText}>{confirmTrace}</p>}
+          <div className={styles.actions}>
+            <button type="button" onClick={onClose} className={styles.btnSecondary}>Cancelar</button>
+            <button type="submit" disabled={isPreviewLoading || isConfirmLoading} className={styles.btnPrimary}>
               {isPreviewLoading ? 'Calculando...' : 'Gerar Preview'}
             </button>
             <button
               type="button"
               onClick={() => void handleConfirm()}
               disabled={!preview || !confirmUnderstood || isConfirmLoading || isPreviewLoading}
-              className="inline-flex items-center justify-center gap-2 rounded-lg transition px-4 py-3 text-sm bg-success-500 text-white shadow-theme-xs hover:bg-success-600 disabled:bg-gray-300"
+              className={styles.btnSuccess}
             >
               {isConfirmLoading ? 'Confirmando...' : 'Confirmar ajuste'}
             </button>
