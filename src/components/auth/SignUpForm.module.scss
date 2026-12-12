@@ -1,0 +1,176 @@
+@use "../../styles/mixins" as *;
+
+// SignUpForm — registration page with password toggle and sign-in link.
+// Shares the auth-page layout recipe with SignInForm/SetPasswordForm.
+
+// --- Layout ---------------------------------------------------------------------------
+
+.pageWrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+}
+
+.backRow {
+  width: 100%;
+  max-width: 28rem; // max-w-md
+  padding-top: var(--space-10);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+// Inline back link (icon + label). Icons use fill-current inside the SVG,
+// so only size and color are set here.
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+  transition-property: color, background-color, border-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+
+  &:hover {
+    color: var(--color-gray-700);
+  }
+
+  .dark & {
+    color: var(--color-gray-400);
+
+    &:hover {
+      color: var(--color-gray-300);
+    }
+  }
+}
+
+.backIcon {
+  width: 20px; // size-5
+  height: 20px;
+}
+
+.formWrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1 1 0%;
+  width: 100%;
+  max-width: 28rem; // max-w-md
+  margin-left: auto;
+  margin-right: auto;
+}
+
+// --- Headings ---------------------------------------------------------------------------
+
+.headingBlock {
+  margin-bottom: var(--space-5);
+
+  @include respond("sm") {
+    margin-bottom: var(--space-8);
+  }
+}
+
+.pageTitle {
+  margin-bottom: var(--space-2);
+  font-size: 30px; // text-title-sm (no --font-size token)
+  line-height: 38px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  @include respond("sm") {
+    font-size: 36px; // sm:text-title-md
+    line-height: 44px;
+  }
+}
+
+.pageSubtitle {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+// --- Form fields ---------------------------------------------------------------------------
+
+.formFields {
+  > * + * {
+    margin-top: var(--space-5); // space-y-5
+  }
+}
+
+.requiredMark {
+  color: var(--color-error-500);
+}
+
+.fieldWrap {
+  position: relative;
+}
+
+.toggleBtn {
+  position: absolute;
+  z-index: 30; // z-30
+  right: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.eyeIcon {
+  width: 20px; // size-5
+  height: 20px;
+  fill: var(--color-gray-500);
+
+  .dark & {
+    fill: var(--color-gray-400);
+  }
+}
+
+// --- Feedback banners ---------------------------------------------------------------------------
+
+.errorText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  text-align: center;
+  color: var(--color-error-500);
+}
+
+// --- Footer links ----------------------------------------------------------------------------------
+
+.signinRow {
+  margin-top: var(--space-5);
+}
+
+.signinText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: 400; // font-normal
+  text-align: center;
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+
+  @include respond("sm") {
+    text-align: start;
+  }
+}
+
+.signinLink {
+  color: var(--color-brand-500);
+
+  &:hover {
+    color: var(--color-brand-600);
+  }
+
+  .dark & {
+    color: var(--color-brand-400);
+  }
+}
