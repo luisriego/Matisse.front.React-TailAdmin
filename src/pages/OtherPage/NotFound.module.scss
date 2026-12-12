@@ -1,0 +1,123 @@
+@use "../../styles/mixins" as *;
+
+// NotFound — 404 page shown for unrouted paths.
+
+.notFoundPage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--space-6);
+  overflow: hidden;
+  z-index: 1; // literal: stacking context above GridShape (-z-1)
+}
+
+.content {
+  width: 100%;
+  max-width: 242px; // max-w-[242px] (literal arbitrary value)
+  margin-inline: auto;
+  text-align: center;
+
+  @include respond(sm) {
+    max-width: 472px; // sm:max-w-[472px] (literal arbitrary value)
+  }
+}
+
+.errorTitle {
+  margin-bottom: var(--space-8);
+  font-size: 36px; // text-title-md (no module token)
+  line-height: 44px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-gray-800);
+
+  @include respond(xl) {
+    font-size: 72px; // xl:text-title-2xl (no module token)
+    line-height: 90px;
+  }
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9); // dark:text-white/90 (no semantic token)
+  }
+}
+
+.imageLight {
+  .dark & {
+    display: none; // dark:hidden
+  }
+}
+
+.imageDark {
+  display: none; // hidden dark:block
+
+  .dark & {
+    display: block;
+  }
+}
+
+.message {
+  margin-top: var(--space-10); // mt-10
+  margin-bottom: var(--space-6); // mb-6
+  font-size: 16px; // text-base (no token)
+  line-height: 24px;
+  color: var(--color-gray-700);
+
+  @include respond(sm) {
+    font-size: var(--font-size-lg); // sm:text-lg
+    line-height: var(--font-size-lg--line);
+  }
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-sm); // rounded-lg
+  background-color: var(--color-white);
+  padding: 14px var(--space-5); // py-3.5 px-5 (no token for 14px)
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+  box-shadow: var(--shadow-theme-xs);
+  transition-property: color, background-color, border-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+
+  &:hover {
+    background-color: var(--color-gray-50);
+    color: var(--color-gray-800);
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background-color: var(--color-gray-800);
+    color: var(--color-gray-400);
+
+    &:hover {
+      background-color: rgb(255 255 255 / 0.03); // dark:hover:bg-white/[0.03]
+      color: var(--color-gray-200);
+    }
+  }
+}
+
+.copyright {
+  position: absolute;
+  bottom: var(--space-6); // bottom-6
+  left: 50%; // left-1/2
+  transform: translateX(-50%); // -translate-x-1/2
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  text-align: center;
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
