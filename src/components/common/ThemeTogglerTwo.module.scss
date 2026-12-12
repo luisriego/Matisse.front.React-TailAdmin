@@ -1,0 +1,35 @@
+@use "../../styles/mixins" as *;
+
+// ThemeTogglerTwo — round floating theme toggle used on auth pages.
+
+.toggler {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px; // size-14 (no token)
+  height: 56px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-brand-500);
+  color: var(--color-white);
+  transition-property: color, background-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+
+  &:hover {
+    background-color: var(--color-brand-600);
+  }
+}
+
+.sunIcon {
+  display: none; // hidden dark:block
+
+  .dark & {
+    display: block;
+  }
+}
+
+.moonIcon {
+  .dark & {
+    display: none; // dark:hidden
+  }
+}

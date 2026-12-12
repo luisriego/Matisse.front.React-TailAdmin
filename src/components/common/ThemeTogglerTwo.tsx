@@ -1,14 +1,15 @@
 import { useTheme } from "../../context/ThemeContext";
+import styles from "./ThemeTogglerTwo.module.scss";
 
 export default function ThemeTogglerTwo() {
   const { toggleTheme } = useTheme();
   return (
     <button
       onClick={toggleTheme}
-      className="inline-flex items-center justify-center text-white transition-colors rounded-full size-14 bg-brand-500 hover:bg-brand-600"
+      className={styles.toggler}
     >
       <svg
-        className="hidden dark:block"
+        className={styles.sunIcon}
         width="20"
         height="20"
         viewBox="0 0 20 20"
@@ -23,7 +24,7 @@ export default function ThemeTogglerTwo() {
         />
       </svg>
       <svg
-        className="dark:hidden"
+        className={styles.moonIcon}
         width="20"
         height="20"
         viewBox="0 0 20 20"
