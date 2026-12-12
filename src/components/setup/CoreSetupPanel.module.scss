@@ -1,0 +1,171 @@
+@use "../../styles/mixins" as *;
+
+// CoreSetupPanel — full-screen operational setup gate shown before app access.
+
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: 99999; // literal: above every --z-* token (full-screen gate)
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background-color: var(--color-gray-50);
+
+  .dark & {
+    background-color: var(--color-gray-950);
+  }
+}
+
+.header {
+  border-bottom: 1px solid var(--color-gray-200);
+  background-color: var(--color-white);
+  padding: var(--space-6);
+
+  .dark & {
+    border-color: var(--color-gray-800);
+    background-color: var(--color-gray-900);
+  }
+}
+
+.title {
+  text-align: center;
+  font-size: var(--font-size-2xl);
+  line-height: var(--font-size-2xl--line);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9); // dark:text-white/90 (no semantic token)
+  }
+}
+
+.subtitle {
+  max-width: 512px; // max-w-lg (no token)
+  margin-inline: auto;
+  margin-top: var(--space-2);
+  text-align: center;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.main {
+  width: 100%;
+  max-width: 672px; // max-w-2xl (no token)
+  margin-inline: auto;
+  flex: 1;
+  padding: var(--space-8) var(--space-4); // py-8 px-4
+}
+
+.stepList {
+  margin-bottom: var(--space-8);
+
+  > * + * {
+    margin-top: var(--space-4); // space-y-4
+  }
+}
+
+.stepItem {
+  border: 1px solid var(--color-warning-200); // legacy Tailwind amber-200 mapped to warning scale
+  border-radius: var(--radius-md); // rounded-xl
+  background-color: var(--color-warning-50); // legacy Tailwind amber-50
+  padding: var(--space-4);
+
+  .dark & {
+    border-color: var(--color-warning-800); // legacy Tailwind amber-800
+    background-color: rgb(122 46 14 / 0.2); // dark:bg-amber-900/20 (warning-900 @ 20%)
+  }
+}
+
+.stepRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.stepBody {
+  min-width: 0;
+}
+
+.stepLabel {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9); // dark:text-white/90 (no semantic token)
+  }
+}
+
+.stepHint {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-600);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.stepBadge {
+  flex-shrink: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-warning-800); // legacy Tailwind amber-800 mapped to warning scale
+
+  .dark & {
+    color: var(--color-warning-200); // legacy Tailwind amber-200
+  }
+}
+
+.accountsLink {
+  display: inline-block;
+  margin-top: var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-brand-600);
+
+  &:hover {
+    color: var(--color-brand-700);
+  }
+
+  .dark & {
+    color: var(--color-brand-400);
+  }
+}
+
+.refreshButton {
+  width: 100%;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-sm); // rounded-lg
+  background-color: var(--color-white);
+  padding: var(--space-3) var(--space-4); // py-3 px-4
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+  transition-property: color, background-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+
+  &:hover {
+    background-color: var(--color-gray-50);
+  }
+
+  &:disabled {
+    opacity: 0.5; // disabled:opacity-50
+  }
+
+  .dark & {
+    border-color: var(--color-gray-600);
+    background-color: var(--color-gray-800);
+    color: var(--color-gray-200);
+  }
+}

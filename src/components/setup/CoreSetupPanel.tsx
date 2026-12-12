@@ -11,6 +11,7 @@ import {
 } from "../../utils/setupCoreSteps";
 
 import CoreSetupGasForm from "./CoreSetupGasForm";
+import styles from "./CoreSetupPanel.module.scss";
 
 
 
@@ -56,17 +57,17 @@ export default function CoreSetupPanel({
 
   return (
 
-    <div className="fixed inset-0 z-[99999] flex flex-col overflow-y-auto bg-gray-50 dark:bg-gray-950">
+    <div className={styles.panel}>
 
-      <header className="border-b border-gray-200 bg-white px-6 py-6 dark:border-gray-800 dark:bg-gray-900">
+      <header className={styles.header}>
 
-        <h1 className="text-center text-2xl font-bold text-gray-800 dark:text-white/90">
+        <h1 className={styles.title}>
 
           {gasPending ? "Preço e leituras iniciais de gás" : "Configuração operacional"}
 
         </h1>
 
-        <p className="mx-auto mt-2 max-w-lg text-center text-sm text-gray-500 dark:text-gray-400">
+        <p className={styles.subtitle}>
 
           {gasPending
 
@@ -80,7 +81,7 @@ export default function CoreSetupPanel({
 
 
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
+      <main className={styles.main}>
 
         {gasPending && (
 
@@ -100,7 +101,7 @@ export default function CoreSetupPanel({
 
         {nonGasPending.length > 0 && (
 
-          <ul className="mb-8 space-y-4">
+          <ul className={styles.stepList}>
 
             {nonGasPending.map((step) => (
 
@@ -108,21 +109,21 @@ export default function CoreSetupPanel({
 
                 key={step.key}
 
-                className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-4 dark:border-amber-800 dark:bg-amber-900/20"
+                className={styles.stepItem}
 
               >
 
-                <div className="flex items-start justify-between gap-3">
+                <div className={styles.stepRow}>
 
-                  <div className="min-w-0">
+                  <div className={styles.stepBody}>
 
-                    <p className="font-medium text-gray-800 dark:text-white/90">
+                    <p className={styles.stepLabel}>
 
                       {step.label}
 
                     </p>
 
-                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                    <p className={styles.stepHint}>
 
                       {step.hint}
 
@@ -130,7 +131,7 @@ export default function CoreSetupPanel({
 
                   </div>
 
-                  <span className="shrink-0 text-xs font-semibold text-amber-800 dark:text-amber-200">
+                  <span className={styles.stepBadge}>
 
                     Pendente
 
@@ -144,7 +145,7 @@ export default function CoreSetupPanel({
 
                     to="/contas"
 
-                    className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400"
+                    className={styles.accountsLink}
 
                   >
 
@@ -174,7 +175,7 @@ export default function CoreSetupPanel({
 
             disabled={refreshing}
 
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+            className={styles.refreshButton}
 
           >
 
