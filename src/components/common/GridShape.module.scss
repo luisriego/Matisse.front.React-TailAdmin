@@ -1,0 +1,29 @@
+@use "../../styles/mixins" as *;
+
+// GridShape — decorative corner grid shapes behind auth page content.
+
+@mixin shapeBase {
+  position: absolute;
+  z-index: -1; // -z-1 (no token)
+  width: 100%;
+  max-width: 250px;
+
+  @include respond("xl") {
+    max-width: 450px; // xl:max-w-[450px]
+  }
+}
+
+.shapeTop {
+  @include shapeBase;
+
+  top: 0;
+  right: 0;
+}
+
+.shapeBottom {
+  @include shapeBase;
+
+  bottom: 0;
+  left: 0;
+  transform: rotate(180deg);
+}
