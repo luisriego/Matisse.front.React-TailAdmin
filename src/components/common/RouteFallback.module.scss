@@ -1,0 +1,33 @@
+@use "../../styles/mixins" as *;
+
+// RouteFallback — centered spinner shown while a route chunk loads.
+
+.pageWrap {
+  display: flex;
+  min-height: 50vh; // no spacing token for viewport units
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8);
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-brand-500);
+  border-top-color: transparent;
+  animation: spin 1s linear infinite;
+
+  // `dark:border-brand-400` recolors the ring; the transparent top segment
+  // stays transparent in dark mode as well (visual intent).
+  .dark & {
+    border-color: var(--color-brand-400);
+    border-top-color: transparent;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

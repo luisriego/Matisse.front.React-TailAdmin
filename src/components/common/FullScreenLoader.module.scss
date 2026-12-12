@@ -1,0 +1,43 @@
+@use "../../styles/mixins" as *;
+
+// FullScreenLoader — full-viewport blocking overlay with a spinner while
+// an asynchronous operation is processing.
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999; // no z-index token at this level
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: rgb(0 0 0 / 0.6); // bg-black bg-opacity-60
+}
+
+.spinner {
+  width: 64px;
+  height: 64px;
+  color: var(--color-white);
+  animation: spin 1s linear infinite;
+}
+
+.ringTrack {
+  opacity: 0.25;
+}
+
+.ringPath {
+  opacity: 0.75;
+}
+
+.caption {
+  margin-top: var(--space-4);
+  font-size: var(--font-size-lg);
+  line-height: var(--font-size-lg--line);
+  color: var(--color-white);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

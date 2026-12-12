@@ -1,0 +1,231 @@
+@use "../../styles/mixins" as *;
+
+// ConfirmationModal — centered dialog with error burst icon, message and
+// cancel/confirm actions.
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999; // no z-index token at this level
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgb(0 0 0 / 0.5); // bg-black bg-opacity-50
+  transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1); // transition-opacity (Tailwind defaults)
+}
+
+.panel {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  border-radius: 24px; // rounded-3xl — no radius token beyond xl
+  background-color: var(--color-white);
+  padding: var(--space-5);
+
+  .dark & {
+    background-color: var(--color-gray-900);
+  }
+
+  @include respond("lg") {
+    padding: var(--space-10);
+  }
+}
+
+.closeBtn {
+  position: absolute;
+  right: var(--space-3);
+  top: var(--space-3);
+  z-index: 999; // no z-index token at this level
+  display: flex;
+  width: 38px; // h-9.5 / w-9.5
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background-color: var(--color-gray-100);
+  color: var(--color-gray-400);
+  transition: color, background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); // transition-colors (Tailwind defaults)
+
+  &:hover {
+    background-color: var(--color-gray-200);
+    color: var(--color-gray-700);
+  }
+
+  .dark & {
+    background-color: var(--color-gray-800);
+    color: var(--color-gray-400);
+
+    &:hover {
+      background-color: var(--color-gray-700);
+      color: var(--color-white);
+    }
+  }
+
+  @include respond("sm") {
+    right: var(--space-6);
+    top: var(--space-6);
+    width: 44px; // sm:h-11 / sm:w-11
+    height: 44px;
+  }
+}
+
+.content {
+  text-align: center;
+}
+
+.iconWrap {
+  position: relative;
+  z-index: 1; // no z-index token for stacking layer
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 28px; // mb-7 — no --space-7 token
+}
+
+// SVG icons render with `fill: currentColor` (legacy `fill-error-*` classes).
+.starIcon {
+  fill: var(--color-error-50);
+
+  .dark & {
+    fill: rgb(240 68 56 / 0.15); // dark:fill-error-500/15
+  }
+}
+
+.crossWrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.crossIcon {
+  fill: var(--color-error-600);
+
+  .dark & {
+    fill: var(--color-error-500);
+  }
+}
+
+.title {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-2xl);
+  line-height: var(--font-size-2xl--line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  // sm:text-title-sm — @theme text token, not a --font-size-* token
+  @include respond("sm") {
+    font-size: 30px;
+    line-height: 38px;
+  }
+}
+
+.message {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-600);
+  white-space: pre-wrap;
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.actions {
+  margin-top: 28px; // mt-7 — no --space-7 token
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.cancelBtn {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  border-radius: var(--radius-sm); // rounded-lg = 8px
+  background-color: var(--color-gray-100);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+
+  &:hover {
+    background-color: var(--color-gray-200);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  .dark & {
+    background-color: var(--color-gray-800);
+    color: var(--color-gray-300);
+
+    &:hover {
+      background-color: var(--color-gray-700);
+    }
+  }
+
+  @include respond("sm") {
+    width: auto;
+  }
+}
+
+.confirmBtn {
+  display: flex;
+  min-width: 140px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm); // rounded-lg = 8px
+  background-color: var(--color-error-500);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-white);
+  box-shadow: var(--shadow-theme-xs);
+
+  &:hover {
+    background-color: var(--color-error-600);
+  }
+
+  &:disabled {
+    background-color: var(--color-error-300);
+  }
+
+  @include respond("sm") {
+    width: auto;
+  }
+}
+
+// Loading spinner inside the confirm button.
+.spinnerSmall {
+  margin-left: -4px; // -ml-1
+  margin-right: var(--space-3);
+  width: 20px;
+  height: 20px;
+  color: var(--color-white);
+  animation: spin 1s linear infinite;
+}
+
+.spinnerTrack {
+  opacity: 0.25;
+}
+
+.spinnerArc {
+  opacity: 0.75;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
