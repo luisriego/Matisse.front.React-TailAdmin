@@ -12,6 +12,7 @@ import {
   saveGasReading,
   setBaselineYm,
 } from "../../utils/gasBaselineSetup";
+import styles from "./CoreSetupGasForm.module.scss";
 
 interface CoreSetupGasFormProps {
   needsPrice: boolean;
@@ -131,20 +132,20 @@ export default function CoreSetupGasForm({
   if (!needsPrice && !needsReadings) return null;
 
   return (
-    <section className="mb-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+    <section className={styles.section}>
       {loading ? (
-        <p className="text-sm text-gray-500">A carregar unidades e preço…</p>
+        <p className={styles.loadingText}>A carregar unidades e preço…</p>
       ) : (
-        <div className="space-y-6">
+        <div className={styles.formBody}>
           {needsPrice && (
             <div>
               <label
                 htmlFor="core-setup-gas-price"
-                className="mb-2 block text-sm font-semibold text-gray-800 dark:text-white/90"
+                className={styles.label}
               >
                 1. Preço do gás (R$/m³)
               </label>
-              <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+              <p className={styles.hint}>
                 Valor cobrado por metro cúbico consumido (ex.: 26,40).
               </p>
               <input
@@ -154,21 +155,21 @@ export default function CoreSetupGasForm({
                 value={gasPriceInput}
                 onChange={(e) => setGasPriceInput(e.target.value)}
                 placeholder="26,40"
-                className="h-12 w-full max-w-sm rounded-lg border border-gray-300 px-4 text-base dark:border-gray-600 dark:bg-gray-800"
+                className={styles.priceInput}
               />
             </div>
           )}
 
           {needsReadings && units.length > 0 && (
-            <div className="space-y-4">
+            <div className={styles.fieldGroup}>
               <div>
                 <label
                   htmlFor="core-setup-gas-month"
-                  className="mb-2 block text-sm font-semibold text-gray-800 dark:text-white/90"
+                  className={styles.label}
                 >
                   2. Leitura inicial do contador (por unidade)
                 </label>
-                <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+                <p className={styles.hint}>
                   Mês em que regista a leitura do contador pela primeira vez.
                   Preencha todas as unidades listadas.
                 </p>
@@ -177,11 +178,11 @@ export default function CoreSetupGasForm({
                   type="month"
                   value={baselineYm}
                   onChange={(e) => handleYmChange(e.target.value)}
-                  className="h-12 rounded-lg border border-gray-300 px-4 text-sm dark:border-gray-600 dark:bg-gray-800"
+                  className={styles.monthInput}
                 />
               </div>
-              <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
-                <div className="grid grid-cols-[minmax(6rem,1fr)_1fr] gap-3 border-b border-gray-200 bg-gray-50 px-4 py-2 text-xs font-semibold uppercase text-gray-500 dark:border-gray-700 dark:bg-gray-800/50">
+              <div className={styles.readingsWrap}>
+                <div className={styles.readingsHead}>
                   <span>Unidade</span>
                   <span>Leitura (m³)</span>
                 </div>
@@ -189,9 +190,9 @@ export default function CoreSetupGasForm({
                   {units.map((u) => (
                     <li
                       key={u.id}
-                      className="grid grid-cols-[minmax(6rem,1fr)_1fr] items-center gap-3 border-b border-gray-100 px-4 py-3 last:border-0 dark:border-gray-800"
+                      className={styles.readingRow}
                     >
-                      <span className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                      <span className={styles.unitName}>
                         {u.unit}
                       </span>
                       <input
@@ -206,7 +207,7 @@ export default function CoreSetupGasForm({
                           }))
                         }
                         placeholder="ex.: 1234,567"
-                        className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-600 dark:bg-gray-800"
+                        className={styles.readingInput}
                       />
                     </li>
                   ))}
@@ -216,12 +217,12 @@ export default function CoreSetupGasForm({
           )}
 
           {error && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
+            <p className={styles.errorText}>
               {error}
             </p>
           )}
           {success && (
-            <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800 dark:bg-green-950/40 dark:text-green-300">
+            <p className={styles.successText}>
               {success}
             </p>
           )}
@@ -230,7 +231,7 @@ export default function CoreSetupGasForm({
             type="button"
             disabled={saving || loading}
             onClick={() => void handleSave()}
-            className="w-full rounded-lg bg-brand-500 px-4 py-3.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50"
+            className={styles.saveButton}
           >
             {saving ? "A guardar…" : "Guardar e continuar"}
           </button>
