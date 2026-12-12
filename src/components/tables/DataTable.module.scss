@@ -1,0 +1,81 @@
+@use "../../styles/mixins" as *;
+
+// DataTable — generic table with scrollable wrapper and header/body styling.
+
+.tableWrap {
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-md); // rounded-xl (12px)
+  background-color: var(--color-white);
+
+  .dark & {
+    border-color: rgb(255 255 255 / 0.05); // dark:border-white/[0.05]
+    background-color: rgb(255 255 255 / 0.03); // dark:bg-white/[0.03]
+  }
+}
+
+.fullWidth {
+  width: 100%;
+  overflow: visible;
+}
+
+.clipped {
+  overflow: hidden;
+}
+
+.scrollWrap {
+  overflow-x: auto;
+}
+
+.scrollFull {
+  width: 100%;
+}
+
+.scrollClip {
+  max-width: 100%;
+}
+
+.tableFull {
+  width: 100%;
+  min-width: 800px; // min-w-[800px]
+  table-layout: auto;
+  border-collapse: collapse;
+}
+
+.headerRow {
+  border-bottom: 1px solid var(--color-gray-100);
+
+  .dark & {
+    border-color: rgb(255 255 255 / 0.05); // dark:border-white/[0.05]
+  }
+}
+
+.headerCell {
+  padding: var(--space-3) var(--space-5); // py-3 px-5
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-xs); // text-theme-xs
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.tableBody {
+  > tr + tr {
+    border-top: 1px solid var(--color-gray-100); // divide-y divide-gray-100
+
+    .dark & {
+      border-color: rgb(255 255 255 / 0.05); // dark:divide-white/[0.05]
+    }
+  }
+}
+
+.cell {
+  padding: var(--space-4) var(--space-5); // py-4 px-5
+
+  @include respond("sm") {
+    padding-left: var(--space-6); // sm:px-6
+    padding-right: var(--space-6);
+  }
+}

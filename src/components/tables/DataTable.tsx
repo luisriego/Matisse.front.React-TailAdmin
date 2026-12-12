@@ -6,6 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
+import styles from "./DataTable.module.scss";
 
 export interface ColumnDef<T> {
   header: string;
@@ -28,32 +29,32 @@ export default function DataTable<T extends { id: string | number }>({
 }: DataTableProps<T>) {
   return (
     <div
-      className={`rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03] ${fullWidth ? "w-full overflow-visible" : "overflow-hidden"}`}
+      className={`${styles.tableWrap} ${fullWidth ? styles.fullWidth : styles.clipped}`}
     >
-      <div className={`${fullWidth ? "w-full overflow-x-auto" : "max-w-full overflow-x-auto"}`}>
+      <div className={`${styles.scrollWrap} ${fullWidth ? styles.scrollFull : styles.scrollClip}`}>
         <Table
           className={
-            fullWidth ? "w-full min-w-[800px] table-auto border-collapse" : undefined
+            fullWidth ? styles.tableFull : undefined
           }
         >
-          <TableHeader className="border-b border-gray-100 dark:border-white/[0.05]">
+          <TableHeader className={styles.headerRow}>
             <TableRow>
               {columns.map((column) => (
                 <TableCell
                   key={column.key}
                   isHeader
-                  className={`px-5 py-3 font-medium text-gray-500 text-theme-xs dark:text-gray-400 ${column.className || ''}`}>
+                  className={`${styles.headerCell} ${column.className || ''}`}>
                   {column.header}
                 </TableCell>
               ))}
             </TableRow>
           </TableHeader>
 
-          <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
+          <TableBody className={styles.tableBody}>
             {data.map((row, index) => (
               <TableRow key={row.id ? String(row.id) : `row-${index}`}>
                 {columns.map((column) => (
-                  <TableCell key={`${row.id ? String(row.id) : `row-${index}`}-${column.key}`} className={`px-5 py-4 sm:px-6 ${column.className || ''}`}>
+                  <TableCell key={`${row.id ? String(row.id) : `row-${index}`}-${column.key}`} className={`${styles.cell} ${column.className || ''}`}>
                     {column.cell(row)}
                   </TableCell>
                 ))}
