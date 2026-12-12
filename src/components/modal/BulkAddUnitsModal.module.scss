@@ -1,0 +1,55 @@
+@use "../../styles/mixins" as *;
+
+// BulkAddUnitsModal — wrapper panel for the resident-units bulk initialization form.
+
+// Inner content wrapper. The panel width/padding comes from the Modal
+// `className` escape hatch (`w-full max-w-[720px] p-4 lg:p-10`).
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  border-radius: 24px; // rounded-2xl — no radius token beyond xl
+  background-color: var(--color-white);
+
+  .dark & {
+    background-color: var(--color-gray-900);
+  }
+}
+
+.title {
+  font-size: var(--font-size-2xl);
+  line-height: var(--font-size-2xl--line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.subtitle {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+// Inline error banner. Dark mode keeps gray-800 background per legacy markup
+// (no dark:bg-red-900/20 here).
+.errorAlert {
+  padding: var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  border-radius: var(--radius-sm); // rounded-lg = 8px
+  background-color: var(--color-error-50); // legacy bg-red-50
+  color: var(--color-error-800); // legacy text-red-800
+
+  .dark & {
+    background-color: var(--color-gray-800);
+    color: var(--color-error-300); // legacy dark:text-red-400
+  }
+}

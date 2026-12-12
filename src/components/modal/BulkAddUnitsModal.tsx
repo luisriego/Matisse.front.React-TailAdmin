@@ -3,6 +3,7 @@ import { Modal } from '../ui/modal';
 import ResidentUnitsBulkForm from '../resident-units/ResidentUnitsBulkForm';
 import { createResidentUnitsBatch } from '../../utils/createResidentUnitsBatch';
 import type { ParsedResidentUnitDraft } from '../../utils/parseBulkResidentUnitLines';
+import styles from './BulkAddUnitsModal.module.scss';
 
 interface BulkAddUnitsModalProps {
   isOpen: boolean;
@@ -36,19 +37,19 @@ const BulkAddUnitsModal: React.FC<BulkAddUnitsModalProps> = ({ isOpen, onClose, 
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} className="w-full max-w-[720px] p-4 lg:p-10">
-      <div className="flex flex-col gap-5 bg-white dark:bg-gray-900 rounded-2xl">
+      <div className={styles.panel}>
         <div>
-          <h4 className="text-2xl font-semibold text-gray-800 dark:text-white/90">
+          <h4 className={styles.title}>
             Inicializar Edifício (Em Massa)
           </h4>
-          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+          <p className={styles.subtitle}>
             Indique unidade, fração ideal e e-mail do morador. A soma das frações
             deve ser 1,0000.
           </p>
         </div>
 
         {error && (
-          <div className="p-3 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400">
+          <div className={styles.errorAlert}>
             {error}
           </div>
         )}
