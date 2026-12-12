@@ -7,6 +7,14 @@ import {
   parseLedgerSourceList,
 } from "../../utils/buildAccountLedger";
 import { formatDateDMY } from "../../utils/dateFormat";
+import styles from "./AccountLedgerPanel.module.scss";
+
+interface LedgerMovementRaw {
+  kind?: string;
+  id?: string;
+  occurredOn?: string;
+  payload?: Record<string, unknown>;
+}
 
 async function parseJsonFlexible<T>(response: Response): Promise<T | null> {
   try {
@@ -100,16 +108,19 @@ export default function AccountLedgerPanel({
           if (nativeRes.ok) {
             const data = await nativeRes.json();
             if (data && Array.isArray(data.movements)) {
-              const mapped: AccountLedgerRow[] = data.movements.map((m: any, idx: number) => {
+              const mapped: AccountLedgerRow[] = data.movements.map((m: LedgerMovementRaw, idx: number) => {
                 const isExpense = m.kind === "expense";
-                const amount = m.payload?.amount ?? 0;
+                const payload = m.payload ?? {};
+                const amount = payload.amount;
                 const cents = typeof amount === "number" && Number.isFinite(amount) ? amount : 0;
+                const dueDate = payload.dueDate;
+                const paidAt = payload.paidAt;
                 const dateStr =
                   m.occurredOn ||
-                  m.payload?.dueDate?.date ||
-                  m.payload?.dueDate ||
-                  m.payload?.paidAt?.date ||
-                  m.payload?.paidAt ||
+                  (dueDate as { date?: string } | undefined)?.date ||
+                  (dueDate as string | undefined) ||
+                  (paidAt as { date?: string } | undefined)?.date ||
+                  (paidAt as string | undefined) ||
                   "";
                 const sortTime = dateStr ? new Date(dateStr).getTime() : idx;
                 return {
@@ -118,9 +129,9 @@ export default function AccountLedgerPanel({
                   postedDateRaw: dateStr || new Date().toISOString(),
                   direction: isExpense ? "saida" : "entrada",
                   kindLabel: isExpense
-                    ? m.payload?.type?.name || "Despesa"
-                    : m.payload?.type?.name || "Ingresso",
-                  description: m.payload?.description || "—",
+                    ? (payload.type as { name?: string } | undefined)?.name || "Despesa"
+                    : (payload.type as { name?: string } | undefined)?.name || "Ingresso",
+                  description: (payload.description as string | undefined) || "—",
                   amountCents: cents,
                   signedCents: isExpense ? -Math.abs(cents) : Math.abs(cents),
                 };
@@ -196,9 +207,9 @@ export default function AccountLedgerPanel({
       {
         key: "posted",
         header: "Data",
-        className: "w-[11%] whitespace-nowrap",
+        className: styles.colDate,
         cell: (r) => (
-          <span className="text-gray-600 text-theme-xs dark:text-gray-400">
+          <span className={styles.cellDate}>
             {formatDateDMY(r.postedDateRaw)}
           </span>
         ),
@@ -206,14 +217,10 @@ export default function AccountLedgerPanel({
       {
         key: "flow",
         header: "Fluxo",
-        className: "w-[10%]",
+        className: styles.colFlow,
         cell: (r) => (
           <span
-            className={
-              r.direction === "entrada"
-                ? "text-theme-xs font-medium text-success-600 dark:text-success-400"
-                : "text-theme-xs font-medium text-error-600 dark:text-error-400"
-            }
+            className={r.direction === "entrada" ? styles.textPositive : styles.textNegative}
           >
             {r.direction === "entrada" ? "Entrada" : "Saída"}
           </span>
@@ -222,18 +229,18 @@ export default function AccountLedgerPanel({
       {
         key: "kind",
         header: "Categoria",
-        className: "w-[22%] min-w-0",
+        className: styles.colKind,
         cell: (r) => (
-          <span className="line-clamp-2 text-theme-xs text-gray-800 dark:text-white/90">{r.kindLabel}</span>
+          <span className={styles.cellKind}>{r.kindLabel}</span>
         ),
       },
       {
         key: "description",
         header: "Descrição",
-        className: "min-w-0 w-[42%]",
+        className: styles.colDescription,
         cell: (r) => (
           <span
-            className="line-clamp-2 block text-theme-xs text-gray-500 dark:text-gray-400"
+            className={styles.cellDescription}
             title={r.description}
           >
             {r.description}
@@ -243,14 +250,10 @@ export default function AccountLedgerPanel({
       {
         key: "amount",
         header: "Valor",
-        className: "w-[15%] text-right whitespace-nowrap",
+        className: styles.colAmount,
         cell: (r) => (
           <span
-            className={`text-theme-xs font-medium ${
-              r.signedCents >= 0
-                ? "text-success-600 dark:text-success-400"
-                : "text-error-600 dark:text-error-400"
-            }`}
+            className={r.signedCents >= 0 ? styles.textPositive : styles.textNegative}
           >
             {(r.signedCents / 100).toLocaleString("pt-BR", {
               style: "currency",
@@ -293,11 +296,11 @@ export default function AccountLedgerPanel({
   })();
 
   return (
-    <div className="box-border block w-full min-w-0 max-w-none bg-white px-0 py-0 dark:bg-gray-900/50 sm:px-0">
-      <div className="border-b border-gray-100 bg-gray-50/80 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.04] sm:px-6 sm:py-3.5">
-        <div className="flex flex-nowrap items-center justify-between gap-3">
+    <div className={styles.panel}>
+      <div className={styles.header}>
+        <div className={styles.titleRow}>
           <h4
-            className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight text-gray-900 dark:text-white/90"
+            className={styles.title}
             title={accountName}
           >
             {accountName}
@@ -305,34 +308,34 @@ export default function AccountLedgerPanel({
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+            className={styles.closeBtn}
           >
             Fechar
           </button>
         </div>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
-            <span className="text-gray-500 dark:text-gray-400">Saldo (servidor):</span>
+        <div className={styles.controlsRow}>
+          <p className={styles.balanceRow}>
+            <span className={styles.balanceLabel}>Saldo (servidor):</span>
             <span
-              className={`whitespace-nowrap tabular-nums text-base font-semibold tracking-tight ${
-                saldo < 0 ? "text-error-500" : "text-gray-800 dark:text-gray-200"
+              className={`${styles.balanceValue} ${
+                saldo < 0 ? styles.balanceNegative : styles.balanceNeutral
               }`}
             >
               {formatBrlFromCents(saldo)}
             </span>
             {loading && (
-              <span className="text-xs font-normal text-gray-400 dark:text-gray-500">(a sincronizar)</span>
+              <span className={styles.syncHint}>(a sincronizar)</span>
             )}
           </p>
-          <div className="flex items-center gap-1.5">
-            <label htmlFor="ledger-month-select" className="text-xs font-medium text-gray-500 dark:text-gray-400">
+          <div className={styles.monthFilter}>
+            <label htmlFor="ledger-month-select" className={styles.monthLabel}>
               Mês:
             </label>
             <select
               id="ledger-month-select"
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs text-gray-700 shadow-sm transition hover:border-gray-400 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className={styles.monthSelect}
             >
               {monthOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -344,21 +347,21 @@ export default function AccountLedgerPanel({
         </div>
       </div>
 
-      <div className="w-full min-w-0 px-4 pb-4 pt-3 sm:px-6 sm:pb-5">
+      <div className={styles.content}>
         {loading && rows.length === 0 ? (
-          <div className="space-y-3">
-            <p className="text-sm text-gray-500 dark:text-gray-400">A carregar movimentos…</p>
+          <div className={styles.loadingList}>
+            <p className={styles.loadingText}>A carregar movimentos…</p>
             <div
-              className="h-24 w-full animate-pulse rounded-lg bg-gray-100 dark:bg-white/[0.06]"
+              className={styles.skeleton}
               aria-hidden
             />
           </div>
         ) : error ? (
-          <p className="text-sm text-error-500">{error}</p>
+          <p className={styles.errorText}>{error}</p>
         ) : rows.length === 0 ? (
-          <div className="w-full rounded-lg border border-amber-200/80 bg-amber-50/90 p-4 text-sm leading-relaxed text-amber-950 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-100/95">
-            <p className="font-medium text-amber-900 dark:text-amber-100">Sem linhas para este extrato</p>
-            <div className="mt-2 whitespace-pre-line text-amber-900/90 dark:text-amber-50/90">
+          <div className={styles.emptyPanel}>
+            <p className={styles.emptyTitle}>Sem linhas para este extrato</p>
+            <div className={styles.emptyBody}>
               {emptyExplanation}
             </div>
           </div>
@@ -366,11 +369,11 @@ export default function AccountLedgerPanel({
           <>
             <DataTable fullWidth columns={columns} data={rows} />
             {onlyOutflows && (
-              <p className="mt-3 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+              <p className={styles.outflowNote}>
                 Só aparecem «Saída» porque este extrato lista sobretudo{" "}
-                <span className="font-medium text-gray-600 dark:text-gray-300">despesas</span> com
+                <span className={styles.inlineStrong}>despesas</span> com
                 conta no JSON. Os{" "}
-                <span className="font-medium text-gray-600 dark:text-gray-300">ingressos</span>{" "}
+                <span className={styles.inlineStrong}>ingressos</span>{" "}
                 que recebemos da API muitas vezes não trazem ligação a esta conta; as entradas podem
                 existir (outra conta, liquidação, extrato) mas não aparecem aqui até o servidor as
                 expor ligadas à conta.

@@ -1,0 +1,393 @@
+@use "../../styles/mixins" as *;
+
+// AccountLedgerPanel — account ledger view with header, month selector,
+// DataTable and empty-state explanations.
+// Legacy amber-* values are byte-identical to the warning-* semantic scale
+// (#fffaeb, #fedf89, #f79009, #fef0c7, #7a2e0e, #4e1d09), mapped accordingly.
+
+// --- Panel shell ---------------------------------------------------------------------
+
+.panel {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  background-color: var(--color-white);
+  padding: 0;
+
+  .dark & {
+    background-color: rgb(16 24 40 / 0.5); // legacy dark:bg-gray-900/50
+  }
+}
+
+// --- Header ---------------------------------------------------------------------------
+
+.header {
+  border-bottom: 1px solid var(--color-gray-100);
+  background-color: rgb(249 250 251 / 0.8); // legacy bg-gray-50/80
+  padding: var(--space-3) var(--space-4);
+
+  .dark & {
+    border-color: rgb(255 255 255 / 0.06);
+    background-color: rgb(255 255 255 / 0.04);
+  }
+
+  @include respond("sm") {
+    padding: 14px var(--space-6); // sm:py-3.5
+  }
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  min-width: 0;
+  flex: 1 1 0%;
+  @include truncate;
+  font-size: 16px; // text-base (no token)
+  line-height: 24px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.025em; // tracking-tight
+  color: var(--color-gray-900);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.closeBtn {
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gray-200);
+  background-color: var(--color-white);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+  box-shadow: var(--shadow-theme-xs);
+
+  &:hover {
+    background-color: var(--color-gray-50);
+  }
+
+  .dark & {
+    border-color: var(--color-gray-600);
+    background-color: var(--color-gray-900);
+    color: var(--color-gray-200);
+
+    &:hover {
+      background-color: var(--color-gray-800);
+    }
+  }
+}
+
+.controlsRow {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.balanceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  row-gap: 2px; // gap-y-0.5
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+}
+
+.balanceLabel {
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.balanceValue {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: 16px; // text-base (no token)
+  line-height: 24px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.025em; // tracking-tight
+}
+
+.balanceNegative {
+  color: var(--color-error-500);
+}
+
+.balanceNeutral {
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: var(--color-gray-200);
+  }
+}
+
+.syncHint {
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  font-weight: 400; // font-normal
+  color: var(--color-gray-400);
+
+  .dark & {
+    color: var(--color-gray-500);
+  }
+}
+
+.monthFilter {
+  display: flex;
+  align-items: center;
+  gap: 6px; // gap-1.5
+}
+
+.monthLabel {
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.monthSelect {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gray-300);
+  background-color: var(--color-white);
+  padding: 4px 10px; // py-1 px-2.5
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-700);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); // Tailwind shadow-sm
+  transition-property: color, background-color, border-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+
+  &:hover {
+    border-color: var(--color-gray-400);
+  }
+
+  &:focus {
+    border-color: var(--color-brand-500);
+    outline: none;
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background-color: var(--color-gray-800);
+    color: var(--color-gray-200);
+  }
+}
+
+// --- Content ---------------------------------------------------------------------------
+
+.content {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+
+  @include respond("sm") {
+    padding: var(--space-3) var(--space-6) var(--space-5); // sm:px-6 sm:pb-5
+  }
+}
+
+.loadingList {
+  > * + * {
+    margin-top: var(--space-3);
+  }
+}
+
+.loadingText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.skeleton {
+  height: 96px; // h-24
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-gray-100);
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  .dark & {
+    background-color: rgb(255 255 255 / 0.06);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.errorText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-error-500);
+}
+
+// --- Empty state (legacy amber -> warning scale, byte-identical values) ----------------
+
+.emptyPanel {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgb(254 223 137 / 0.8); // border-amber-200/80 = warning-200
+  background-color: rgb(255 250 235 / 0.9); // bg-amber-50/90 = warning-50
+  padding: var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: 1.625; // leading-relaxed
+  color: var(--color-warning-950);
+
+  .dark & {
+    border-color: rgb(247 144 9 / 0.25); // amber-500/25 = warning-500
+    background-color: rgb(247 144 9 / 0.1); // amber-500/10 = warning-500
+    color: rgb(254 240 199 / 0.95); // amber-100/95 = warning-100
+  }
+}
+
+.emptyTitle {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-warning-900);
+
+  .dark & {
+    color: var(--color-warning-100);
+  }
+}
+
+.emptyBody {
+  margin-top: var(--space-2);
+  white-space: pre-line;
+  color: rgb(122 46 14 / 0.9); // amber-900/90 = warning-900
+
+  .dark & {
+    color: rgb(255 250 235 / 0.9); // amber-50/90 = warning-50
+  }
+}
+
+.outflowNote {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-xs);
+  line-height: 1.625; // leading-relaxed
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.inlineStrong {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-600);
+
+  .dark & {
+    color: var(--color-gray-300);
+  }
+}
+
+// --- DataTable column widths ------------------------------------------------------------
+
+.colDate {
+  width: 11%;
+  white-space: nowrap;
+}
+
+.colFlow {
+  width: 10%;
+}
+
+.colKind {
+  width: 22%;
+  min-width: 0;
+}
+
+.colDescription {
+  min-width: 0;
+  width: 42%;
+}
+
+.colAmount {
+  width: 15%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+// --- DataTable cells ------------------------------------------------------------------------
+
+.cellDate {
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-600);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+// Shared signed-tone cell (flow label and amount values).
+.textPositive {
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-success-600);
+
+  .dark & {
+    color: var(--color-success-400);
+  }
+}
+
+.textNegative {
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-error-600);
+
+  .dark & {
+    color: var(--color-error-400);
+  }
+}
+
+.cellKind {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.cellDescription {
+  // Legacy `line-clamp-2 block`: block wins the cascade, disabling the clamp.
+  display: block;
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
