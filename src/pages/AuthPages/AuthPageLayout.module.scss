@@ -1,0 +1,92 @@
+@use "../../styles/mixins" as *;
+
+// AuthPageLayout — split-screen shell for sign-in/sign-up pages.
+
+.pageWrap {
+  position: relative;
+  z-index: 1; // literal: stacking context above GridShape
+  padding: var(--space-6);
+  background-color: var(--color-white);
+
+  @include respond(sm) {
+    padding: 0;
+  }
+
+  .dark & {
+    background-color: var(--color-gray-900);
+  }
+}
+
+.splitWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  height: 100vh;
+
+  @include respond(lg) {
+    flex-direction: row;
+  }
+
+  .dark & {
+    background-color: var(--color-gray-900);
+  }
+}
+
+.brandPanel {
+  display: none; // hidden lg:grid
+
+  @include respond(lg) {
+    display: grid;
+    width: 50%; // lg:w-1/2
+    height: 100%;
+    align-items: center;
+    background-color: var(--color-brand-950);
+  }
+
+  .dark & {
+    background-color: rgb(255 255 255 / 0.05); // dark:bg-white/5 (no semantic token)
+  }
+}
+
+.brandInner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1; // literal: above GridShape (-z-1)
+}
+
+.brandContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 320px; // max-w-xs (no token)
+}
+
+.logoLink {
+  display: block;
+  margin-bottom: var(--space-4);
+}
+
+.tagline {
+  text-align: center;
+  color: var(--color-gray-400);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.6); // dark:text-white/60 (no semantic token)
+  }
+}
+
+.togglerWrap {
+  position: fixed;
+  right: var(--space-6); // right-6
+  bottom: var(--space-6); // bottom-6
+  z-index: 50; // literal: floating toggle above page content
+  display: none; // hidden sm:block
+
+  @include respond(sm) {
+    display: block;
+  }
+}
