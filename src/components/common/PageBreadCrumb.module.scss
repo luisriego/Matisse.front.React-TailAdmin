@@ -1,0 +1,56 @@
+@use "../../styles/mixins" as *;
+
+// PageBreadCrumb — page title row with breadcrumb trail.
+
+.wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  line-height: var(--font-size-xl--line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9); // dark:text-white/90
+  }
+}
+
+.trail {
+  display: flex;
+  align-items: center;
+  gap: 6px; // gap-1.5 (no token)
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px; // gap-1.5 (no token)
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.chevron {
+  stroke: currentColor;
+}
+
+.current {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9); // dark:text-white/90
+  }
+}

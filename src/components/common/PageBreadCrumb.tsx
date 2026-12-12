@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import styles from "./PageBreadCrumb.module.scss";
 
 interface BreadcrumbProps {
   pageTitle: string;
@@ -6,22 +7,22 @@ interface BreadcrumbProps {
 
 const PageBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle }) => {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div className={styles.wrapper}>
       <h2
-        className="text-xl font-semibold text-gray-800 dark:text-white/90"
+        className={styles.title}
       >
         {pageTitle}
       </h2>
       <nav>
-        <ol className="flex items-center gap-1.5">
+        <ol className={styles.trail}>
           <li>
             <Link
-              className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+              className={styles.link}
               to="/"
             >
               Home
               <svg
-                className="stroke-current"
+                className={styles.chevron}
                 width="17"
                 height="16"
                 viewBox="0 0 17 16"
@@ -38,7 +39,7 @@ const PageBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle }) => {
               </svg>
             </Link>
           </li>
-          <li className="text-sm text-gray-800 dark:text-white/90">
+          <li className={styles.current}>
             {pageTitle}
           </li>
         </ol>
