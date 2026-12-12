@@ -1,0 +1,250 @@
+@use "../../styles/mixins" as *;
+
+// AddIncomeModal — new income form inside the shared Modal panel.
+// Structurally identical to AddExpenseModal / EditUserModal: the `field`
+// mixin is shared by inputs and selects; the textarea reuses it without
+// the fixed height.
+
+// --- Shared field mixin -----------------------------------------------------------
+
+@mixin field {
+  width: 100%;
+  appearance: none;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gray-300);
+  background: transparent;
+  padding: 10px var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-800);
+  box-shadow: var(--shadow-xs);
+
+  &::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  &:focus {
+    @include focus-ring;
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background: var(--color-gray-900);
+    color: rgb(255 255 255 / 0.9);
+
+    &::placeholder {
+      color: rgb(255 255 255 / 0.3);
+    }
+
+    &:focus {
+      border-color: var(--color-brand-800);
+    }
+  }
+}
+
+// --- Layout -------------------------------------------------------------------------
+
+// Inner scrollable body of the modal. The panel width comes from the Modal
+// `className` escape hatch (`w-3/4 max-w-[800px]`).
+// `no-scrollbar` is an app-defined utility (see index.css) kept as a literal class.
+.modalBody {
+  position: relative;
+  overflow-y: auto;
+  border-radius: 24px;
+  background-color: var(--color-white);
+  padding: var(--space-4);
+
+  .dark & {
+    background-color: var(--color-gray-900);
+  }
+
+  @include respond("lg") {
+    padding: 44px;
+  }
+}
+
+.modalHeader {
+  padding-left: var(--space-2);
+  padding-right: 56px;
+}
+
+.modalTitle {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-2xl);
+  line-height: var(--font-size-2xl--line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.modalSubtitle {
+  margin-bottom: var(--space-6);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+
+  @include respond("lg") {
+    margin-bottom: 28px;
+  }
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+}
+
+// `custom-scrollbar` is an app-defined utility kept as a literal class.
+.scrollArea {
+  overflow-y: auto;
+  padding: 0 var(--space-2) var(--space-3);
+}
+
+.sectionGap {
+  margin-top: 28px;
+}
+
+.sectionTitle {
+  margin-bottom: var(--space-5);
+  font-size: var(--font-size-lg);
+  line-height: var(--font-size-lg--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-800);
+
+  @include respond("lg") {
+    margin-bottom: var(--space-6);
+  }
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  column-gap: var(--space-6);
+  row-gap: var(--space-5);
+
+  @include respond("sm") {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.colSpan2 {
+  @include respond("sm") {
+    grid-column: span 2 / span 2;
+  }
+}
+
+.colSpan4 {
+  @include respond("sm") {
+    grid-column: span 4 / span 4;
+  }
+}
+
+// --- Labels and inputs ---------------------------------------------------------------------
+
+.label {
+  margin-bottom: 6px;
+  display: block;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+// Fixed-height field (h-11). Shared by inputs and selects. The income-type
+// select omits the placeholder utility in the legacy markup, but selects
+// never render placeholders, so one class covers both states.
+.field {
+  @include field;
+
+  height: 44px;
+}
+
+// Auto-height field for the description textarea (no fixed height).
+.fieldTextarea {
+  @include field;
+}
+
+// --- Actions ------------------------------------------------------------------------------------------
+
+.actions {
+  margin-top: var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-2);
+
+  @include respond("lg") {
+    justify-content: flex-end;
+  }
+}
+
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  transition-property: color, background-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+  background: var(--color-white);
+  border-radius: var(--radius-sm);
+  color: var(--color-gray-700);
+  box-shadow: inset 0 0 0 1px var(--color-gray-300);
+
+  &:hover {
+    background: var(--color-gray-50);
+  }
+
+  .dark & {
+    background: var(--color-gray-800);
+    color: var(--color-gray-400);
+    box-shadow: inset 0 0 0 1px var(--color-gray-700);
+
+    &:hover {
+      background: rgb(255 255 255 / 0.03);
+      color: var(--color-gray-300);
+    }
+  }
+}
+
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  transition-property: color, background-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-500);
+  color: var(--color-white);
+  box-shadow: var(--shadow-xs);
+
+  &:hover {
+    background: var(--color-brand-600);
+  }
+
+  &:disabled {
+    background: var(--color-brand-300);
+  }
+}
