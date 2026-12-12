@@ -7,6 +7,7 @@ import BankStatementImportModal from '../modal/BankStatementImportModal';
 import { Modal } from "../ui/modal";
 import { ExpenseType, ResidentUnit, Account, Expense, ApiActiveExpense, ApiPendingRecurringExpense } from '../../types';
 import { formatDateDMY } from "../../utils/dateFormat";
+import styles from "./MonthlyExpensesTable.module.scss";
 
 interface MonthlyExpensesTableProps {
     targetMonth: Date | null;
@@ -373,27 +374,24 @@ const MonthlyExpensesTable: React.FC<MonthlyExpensesTableProps> = ({
     };
 
     const expenseColumns: ColumnDef<Expense>[] = [
-        { key: 'expenseType', header: 'Tipo', className: 'w-1/5', cell: (expense) => <span className="font-medium text-gray-800 text-theme-sm dark:text-white/90">{expense.expenseType?.name || 'Não especificado'}</span> },
+        { key: 'expenseType', header: 'Tipo', className: styles.colFifth, cell: (expense) => <span className={styles.cellStrong}>{expense.expenseType?.name || 'Não especificado'}</span> },
         {
             key: 'distributionMethod',
             header: 'Método de Distribuição',
-            className: 'w-1/5',
+            className: styles.colFifth,
             cell: (expense) => (
-                <span className="text-gray-500 text-theme-sm dark:text-gray-400">
+                <span className={styles.cellMuted}>
           {expense.expenseType?.distributionMethod || 'N/A'}
         </span>
             ),
         },
-        { key: 'description', header: 'Descrição', className: 'w-2/5', cell: (expense) => <span className="text-gray-500 text-theme-sm dark:text-gray-400">{expense.description}</span> },
+        { key: 'description', header: 'Descrição', className: styles.colTwoFifths, cell: (expense) => <span className={styles.cellMuted}>{expense.description}</span> },
         {
             key: 'status',
             header: 'Status',
-            className: 'w-1/5',
+            className: styles.colFifth,
             cell: (expense) => (
-                <span className={`px-2 py-1 text-xs font-medium rounded-full ${!expense.hasPredefinedAmount
-                    ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300'
-                    : 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
-                }`}>
+                <span className={!expense.hasPredefinedAmount ? styles.statusBadgePending : styles.statusBadgePaid}>
                 {!expense.hasPredefinedAmount ? 'Previsto' : 'Confirmado'}
             </span>
             )
@@ -401,10 +399,10 @@ const MonthlyExpensesTable: React.FC<MonthlyExpensesTableProps> = ({
         {
             key: 'dueDate',
             header: 'Previsão',
-            className: 'w-1/5',
+            className: styles.colFifth,
             cell: (expense) => {
                 return (
-                    <span className="text-gray-500 text-theme-sm dark:text-gray-400">
+                    <span className={styles.cellMuted}>
                         {formatDateDMY(expense.dueDate, "Formato de Fecha Inválido")}
                     </span>
                 );
@@ -413,20 +411,20 @@ const MonthlyExpensesTable: React.FC<MonthlyExpensesTableProps> = ({
         {
             key: 'accountId',
             header: 'Conta',
-            className: 'w-1/5',
+            className: styles.colFifth,
             cell: (expense) => {
                 if (expense.hasPredefinedAmount) {
                     
-                    return <span className="text-gray-500 text-theme-sm dark:text-gray-400">{accounts.find(acc => acc.id === expense.accountId)?.name || 'N/A'}</span>;
+                    return <span className={styles.cellMuted}>{accounts.find(acc => acc.id === expense.accountId)?.name || 'N/A'}</span>;
                 }
                 if (expense.accountId) {
-                    return <span className="text-gray-500 text-theme-sm dark:text-gray-400">{accounts.find(acc => acc.id === expense.accountId)?.name || 'Conta Inválida'}</span>;
+                    return <span className={styles.cellMuted}>{accounts.find(acc => acc.id === expense.accountId)?.name || 'Conta Inválida'}</span>;
                 }
                 return (
                     <select
                         value={expense.accountId || ''}
                         onChange={(e) => handleRecurringAccountChange(expense.id, e.target.value)}
-                        className="h-9 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm shadow-theme-xs focus:outline-hidden focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900"
+                        className={styles.accountSelect}
                     >
                         <option value="">Selecione...</option>
                         {accounts.map(acc => <option key={acc.id} value={acc.id}>{acc.name}</option>)}
@@ -437,25 +435,25 @@ const MonthlyExpensesTable: React.FC<MonthlyExpensesTableProps> = ({
         {
             key: 'amount',
             header: 'Monto',
-            className: 'w-1/5 text-right',
+            className: styles.colFifthRight,
             cell: (expense) => {
                 if (expense.hasPredefinedAmount) {
-                    return <span className="text-gray-800 text-theme-sm dark:text-white/90">{(expense.amount / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>;
+                    return <span className={styles.cellAmount}>{(expense.amount / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>;
                 }
                 return (
-                    <div className="flex items-center justify-end gap-2">
+                    <div className={styles.amountCell}>
                         <input
                             type="text"
                             inputMode="decimal"
                             value={editableAmounts[expense.id] || ''}
                             onChange={(e) => handleEditableAmountChange(expense.id, e.target.value)}
-                            className="h-9 w-28 appearance-none rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm text-right shadow-theme-xs focus:outline-hidden focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900"
+                            className={styles.amountInput}
                             placeholder="0,00"
                         />
                         <button
                             onClick={() => handleSaveRecurringExpense(expense.id)}
                             disabled={savingExpenseId === expense.id || !expense.accountId || !editableAmounts[expense.id]}
-                            className="inline-flex items-center justify-center px-3 py-2 text-sm transition bg-green-500 rounded-lg shadow-sm text-white hover:bg-green-600 disabled:bg-gray-400"
+                            className={styles.saveBtn}
                         >
                             {savingExpenseId === expense.id ? '...' : 'Salvar'}
                         </button>
@@ -466,14 +464,14 @@ const MonthlyExpensesTable: React.FC<MonthlyExpensesTableProps> = ({
         {
             key: 'actions',
             header: 'Ações',
-            className: 'w-1/5 text-right',
+            className: styles.colFifthRight,
             cell: (expense) => {
-                if (!expense.hasPredefinedAmount) return <span className="text-gray-400">-</span>;
+                if (!expense.hasPredefinedAmount) return <span className={styles.cellDash}>-</span>;
                 return (
                     <button
                         type="button"
                         onClick={() => openCorrectionModal(expense)}
-                        className="inline-flex items-center justify-center rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200 dark:hover:bg-amber-900/40"
+                        className={styles.fixBtn}
                     >
                         Corrigir
                     </button>
@@ -525,20 +523,20 @@ const MonthlyExpensesTable: React.FC<MonthlyExpensesTableProps> = ({
                 title="Corrigir gasto (com compensação)"
                 width="2xl"
             >
-                <div className="space-y-4">
-                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                <div className={styles.correctionBody}>
+                    <p className={styles.correctionHint}>
                         A correção contábil mantém rastreabilidade: primeiro compensa o lançamento original, depois cria
                         um novo com os dados corretos.
                     </p>
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className={styles.correctionGrid}>
                         <div>
-                            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <label className={styles.correctionLabel}>
                                 Tipo de despesa
                             </label>
                             <select
                                 value={correctionTypeId}
                                 onChange={(e) => setCorrectionTypeId(e.target.value)}
-                                className="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                                className={styles.correctionField}
                             >
                                 <option value="">Selecione...</option>
                                 {expenseTypes.map((t) => (
@@ -549,13 +547,13 @@ const MonthlyExpensesTable: React.FC<MonthlyExpensesTableProps> = ({
                             </select>
                         </div>
                         <div>
-                            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <label className={styles.correctionLabel}>
                                 Conta
                             </label>
                             <select
                                 value={correctionAccountId}
                                 onChange={(e) => setCorrectionAccountId(e.target.value)}
-                                className="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                                className={styles.correctionField}
                             >
                                 <option value="">Selecione...</option>
                                 {accounts.map((acc) => (
@@ -566,18 +564,18 @@ const MonthlyExpensesTable: React.FC<MonthlyExpensesTableProps> = ({
                             </select>
                         </div>
                         <div>
-                            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <label className={styles.correctionLabel}>
                                 Data
                             </label>
                             <input
                                 type="date"
                                 value={correctionDueDate}
                                 onChange={(e) => setCorrectionDueDate(e.target.value)}
-                                className="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                                className={styles.correctionField}
                             />
                         </div>
                         <div>
-                            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <label className={styles.correctionLabel}>
                                 Valor (R$)
                             </label>
                             <input
@@ -586,27 +584,27 @@ const MonthlyExpensesTable: React.FC<MonthlyExpensesTableProps> = ({
                                 value={correctionAmountInput}
                                 onChange={(e) => setCorrectionAmountInput(e.target.value)}
                                 placeholder="0,00"
-                                className="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                                className={styles.correctionField}
                             />
                         </div>
                     </div>
                     <div>
-                        <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        <label className={styles.correctionLabel}>
                             Descrição
                         </label>
                         <input
                             type="text"
                             value={correctionDescription}
                             onChange={(e) => setCorrectionDescription(e.target.value)}
-                            className="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                            className={styles.correctionField}
                         />
                     </div>
-                    <div className="flex justify-end gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
+                    <div className={styles.correctionActions}>
                         <button
                             type="button"
                             onClick={closeCorrectionModal}
                             disabled={correctingExpenseId !== null}
-                            className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300"
+                            className={styles.btnCancel}
                         >
                             Cancelar
                         </button>
@@ -614,7 +612,7 @@ const MonthlyExpensesTable: React.FC<MonthlyExpensesTableProps> = ({
                             type="button"
                             onClick={() => void handleConfirmCorrection()}
                             disabled={correctingExpenseId !== null}
-                            className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white hover:bg-amber-600 disabled:opacity-50"
+                            className={styles.btnCorrect}
                         >
                             {correctingExpenseId ? "Corrigindo..." : "Compensar e recriar"}
                         </button>
