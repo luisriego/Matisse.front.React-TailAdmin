@@ -1,0 +1,307 @@
+@use "../../styles/mixins" as *;
+
+// EditUnitModal — resident unit info editor (notification recipients) inside
+// the shared Modal panel.
+// Legacy red-500/red-700 are mapped to the error semantic scale; legacy
+// blue-500/600/300 keep Tailwind's default palette values as literals
+// (no semantic token equivalent).
+
+// --- Shared field mixin -----------------------------------------------------------
+
+@mixin field {
+  height: 44px;
+  width: 100%;
+  appearance: none;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gray-300);
+  background: transparent;
+  padding: 10px var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-800);
+  box-shadow: var(--shadow-xs);
+
+  &::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  &:focus {
+    border-color: var(--color-brand-300);
+    box-shadow: 0 0 0 3px rgb(70 95 255 / 0.2);
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background: var(--color-gray-900);
+    color: rgb(255 255 255 / 0.9);
+
+    &::placeholder {
+      color: rgb(255 255 255 / 0.3);
+    }
+
+    &:focus {
+      border-color: var(--color-brand-800);
+    }
+  }
+}
+
+// --- Layout -------------------------------------------------------------------------
+
+// Inner scrollable body of the modal. The panel width comes from the Modal
+// `className` escape hatch (`w-3/4 max-w-[700px]`).
+// `no-scrollbar` is an app-defined utility (see index.css) kept as a literal class.
+.modalBody {
+  position: relative;
+  overflow-y: auto;
+  border-radius: 24px;
+  background-color: var(--color-white);
+  padding: var(--space-4);
+
+  .dark & {
+    background-color: var(--color-gray-900);
+  }
+
+  @include respond("lg") {
+    padding: 44px;
+  }
+}
+
+.modalHeader {
+  padding-left: var(--space-2);
+  padding-right: 56px;
+}
+
+.modalTitle {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-2xl);
+  line-height: var(--font-size-2xl--line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.modalSubtitle {
+  margin-bottom: var(--space-6);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+
+  @include respond("lg") {
+    margin-bottom: 28px;
+  }
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+}
+
+// `custom-scrollbar` is an app-defined utility kept as a literal class.
+.scrollArea {
+  height: 450px;
+  overflow-y: auto;
+  padding: 0 var(--space-2) var(--space-3);
+}
+
+.sectionGap {
+  margin-top: 28px;
+}
+
+.sectionHeading {
+  margin-bottom: var(--space-5);
+  font-size: var(--font-size-lg);
+  line-height: var(--font-size-lg--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  @include respond("lg") {
+    margin-bottom: var(--space-6);
+  }
+}
+
+// --- Recipient list ---------------------------------------------------------------------------
+
+.recipientList {
+  margin-bottom: var(--space-6);
+
+  > * + * {
+    margin-top: var(--space-4);
+  }
+}
+
+.recipientRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3);
+  border: 1px solid currentColor; // legacy Tailwind v4 default border color
+  border-radius: var(--radius-sm);
+}
+
+.recipientName {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.recipientEmail {
+  font-size: var(--font-size-xs);
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+// Legacy red-500/red-700 mapped to the error scale (no red tokens exist).
+.removeBtn {
+  color: var(--color-error-500);
+
+  &:hover {
+    color: var(--color-error-700);
+  }
+}
+
+// --- Form fields ---------------------------------------------------------------------------
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  column-gap: var(--space-6);
+  row-gap: var(--space-5);
+
+  @include respond("lg") {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// Legacy `col-span-2 lg:col-span-1`: full width on mobile, single column on lg.
+.colSpan2Full {
+  grid-column: span 2 / span 2;
+
+  @include respond("lg") {
+    grid-column: span 1 / span 1;
+  }
+}
+
+.fieldWrap {
+  position: relative;
+}
+
+.label {
+  margin-bottom: 6px;
+  display: block;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.field {
+  @include field;
+}
+
+// --- Actions ---------------------------------------------------------------------------
+
+@mixin btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  transition-property: color, background-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+}
+
+.btnAdd {
+  @include btn;
+
+  margin-top: var(--space-4);
+  background: #3b82f6; // legacy Tailwind default blue-500
+  color: var(--color-white);
+  box-shadow: var(--shadow-xs);
+
+  &:hover {
+    background: #2563eb; // legacy Tailwind default blue-600
+  }
+
+  &:disabled {
+    background: #93c5fd; // legacy Tailwind default blue-300
+  }
+}
+
+.actions {
+  margin-top: var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-2);
+
+  @include respond("lg") {
+    justify-content: flex-end;
+  }
+}
+
+.btnSecondary {
+  @include btn;
+
+  background: var(--color-white);
+  color: var(--color-gray-700);
+  box-shadow: inset 0 0 0 1px var(--color-gray-300);
+
+  &:hover {
+    background: var(--color-gray-50);
+  }
+
+  .dark & {
+    background: var(--color-gray-800);
+    color: var(--color-gray-400);
+    box-shadow: inset 0 0 0 1px var(--color-gray-700);
+
+    &:hover {
+      background: rgb(255 255 255 / 0.03);
+      color: var(--color-gray-300);
+    }
+  }
+}
+
+.btnPrimary {
+  @include btn;
+
+  background: var(--color-brand-500);
+  color: var(--color-white);
+  box-shadow: var(--shadow-xs);
+
+  &:hover {
+    background: var(--color-brand-600);
+  }
+
+  &:disabled {
+    background: var(--color-brand-300);
+  }
+}
