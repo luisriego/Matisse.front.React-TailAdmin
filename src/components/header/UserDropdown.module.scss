@@ -1,0 +1,179 @@
+@use "../../styles/mixins" as *;
+
+// UserDropdown — header avatar button and its account menu panel.
+
+.wrapper {
+  position: relative;
+}
+
+.toggleButton {
+  display: flex;
+  align-items: center;
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.avatar {
+  overflow: hidden;
+  width: 44px; // h-11 w-11 (no token)
+  height: 44px;
+  margin-right: var(--space-3); // mr-3
+  border-radius: var(--radius-full);
+}
+
+.userName {
+  display: block;
+  margin-right: var(--space-1); // mr-1
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm); // text-theme-sm (14px/20px)
+  line-height: var(--font-size-sm--line);
+}
+
+.chevron {
+  stroke: var(--color-gray-500);
+  transition-property: transform;
+  transition-duration: 200ms; // duration-200 (no token)
+  transition-timing-function: var(--ease-standard);
+
+  .dark & {
+    stroke: var(--color-gray-400);
+  }
+}
+
+.chevronOpen {
+  transform: rotate(180deg); // rotate-180
+}
+
+.panel {
+  position: absolute;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: 260px; // w-[260px] (literal arbitrary value)
+  margin-top: 17px; // mt-[17px] (literal arbitrary value)
+  border: 1px solid var(--color-gray-200);
+  border-radius: 24px; // rounded-2xl (no token)
+  background-color: var(--color-white);
+  padding: var(--space-3);
+  box-shadow: var(--shadow-theme-lg);
+
+  .dark & {
+    border-color: var(--color-gray-800);
+    background-color: var(--color-gray-dark);
+  }
+}
+
+.userEmail {
+  display: block;
+  margin-top: 2px; // mt-0.5 (no token)
+  font-size: var(--font-size-xs); // text-theme-xs (12px/18px)
+  line-height: var(--font-size-xs--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.menuList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1); // gap-1
+  padding-top: var(--space-4); // pt-4
+  padding-bottom: var(--space-3); // pb-3
+  border-bottom: 1px solid var(--color-gray-200);
+
+  .dark & {
+    border-color: var(--color-gray-800);
+  }
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border-radius: var(--radius-sm); // rounded-lg
+  padding: var(--space-2) var(--space-3); // py-2 px-3
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm); // text-theme-sm (14px/20px)
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-700);
+  transition-property: color, background-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+
+  &:hover {
+    background-color: var(--color-gray-100);
+    color: var(--color-gray-700);
+
+    .itemIcon {
+      fill: var(--color-gray-700); // group-hover:fill-gray-700
+    }
+  }
+
+  .dark & {
+    color: var(--color-gray-400);
+
+    &:hover {
+      background-color: rgb(255 255 255 / 0.05); // dark:hover:bg-white/5 (no semantic token)
+      color: var(--color-gray-300);
+
+      .itemIcon {
+        fill: var(--color-gray-300); // dark:group-hover:fill-gray-300
+      }
+    }
+  }
+}
+
+.itemIcon {
+  fill: var(--color-gray-500); // fill-gray-500
+
+  .dark & {
+    fill: var(--color-gray-400); // dark:fill-gray-400
+  }
+}
+
+.logoutButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3); // mt-3
+  border-radius: var(--radius-sm); // rounded-lg
+  padding: var(--space-2) var(--space-3); // py-2 px-3
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm); // text-theme-sm (14px/20px)
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-700);
+  transition-property: color, background-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+
+  &:hover {
+    background-color: var(--color-gray-100);
+    color: var(--color-gray-700);
+
+    .logoutIcon {
+      fill: var(--color-gray-700); // group-hover:fill-gray-700
+    }
+  }
+
+  .dark & {
+    color: var(--color-gray-400);
+
+    &:hover {
+      background-color: rgb(255 255 255 / 0.05); // dark:hover:bg-white/5 (no semantic token)
+      color: var(--color-gray-300);
+
+      .logoutIcon {
+        fill: var(--color-gray-300); // dark:group-hover:fill-gray-300
+      }
+    }
+  }
+}
+
+.logoutIcon {
+  fill: var(--color-gray-500); // fill-gray-500
+}
