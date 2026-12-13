@@ -1,3 +1,5 @@
+import styles from "./RadioSm.module.scss";
+
 interface RadioProps {
   id: string; 
   name: string; 
@@ -20,9 +22,9 @@ const RadioSm: React.FC<RadioProps> = ({
   return (
     <label
       htmlFor={id}
-      className={`flex cursor-pointer select-none items-center text-sm text-gray-500 dark:text-gray-400 ${className}`}
+      className={`${styles.radio} ${className}`}
     >
-      <span className="relative">
+      <span className={styles.wrapper}>
         {}
         <input
           type="radio"
@@ -35,16 +37,14 @@ const RadioSm: React.FC<RadioProps> = ({
         />
         {}
         <span
-          className={`mr-2 flex h-4 w-4 items-center justify-center rounded-full border ${
-            checked
-              ? "border-brand-500 bg-brand-500"
-              : "bg-transparent border-gray-300 dark:border-gray-700"
+          className={`${styles.radioCircle} ${
+            checked ? styles.radioCircleChecked : ""
           }`}
         >
           {}
           <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              checked ? "bg-white" : "bg-white dark:bg-[#1e2636]"
+            className={`${styles.radioDot} ${
+              checked ? "" : styles.radioDotUnchecked
             }`}
           ></span>
         </span>

@@ -1,0 +1,75 @@
+// Radio — custom radio button with visually hidden native input (sr-only kept).
+
+.radio {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+  user-select: none;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+}
+
+.radioEnabled {
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.radioDisabled {
+  color: var(--color-gray-300);
+  cursor: not-allowed;
+
+  .dark & {
+    color: var(--color-gray-600);
+  }
+}
+
+.radioCircle {
+  display: flex;
+  height: 20px; // h-5 w-5
+  width: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  border-width: 1.25px; // border-[1.25px] (literal)
+  border-style: solid;
+  background-color: transparent;
+  border-color: var(--color-gray-300);
+
+  .dark & {
+    border-color: var(--color-gray-700);
+  }
+}
+
+.radioCircleChecked {
+  border-color: var(--color-brand-500);
+  background-color: var(--color-brand-500);
+}
+
+// Declared after the checked variant so it wins when both classes apply.
+.radioCircleDisabled {
+  background-color: var(--color-gray-100);
+  border-color: var(--color-gray-200);
+
+  .dark & {
+    background-color: var(--color-gray-700);
+    border-color: var(--color-gray-700);
+  }
+}
+
+.radioDot {
+  height: 8px; // h-2 w-2
+  width: 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-white);
+  display: none; // hidden by default; shown when checked
+
+  &Visible {
+    display: block;
+  }
+}

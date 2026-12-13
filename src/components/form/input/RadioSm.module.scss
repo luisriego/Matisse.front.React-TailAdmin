@@ -1,0 +1,56 @@
+// RadioSm — compact radio variant with visually hidden native input (sr-only kept).
+
+.radio {
+  display: flex;
+  cursor: pointer;
+  user-select: none;
+  align-items: center;
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.wrapper {
+  position: relative;
+}
+
+.radioCircle {
+  margin-right: var(--space-2); // mr-2
+  display: flex;
+  height: 16px; // h-4 w-4
+  width: 16px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-gray-300); // border (1px default)
+  background-color: transparent;
+
+  .dark & {
+    border-color: var(--color-gray-700);
+  }
+}
+
+.radioCircleChecked {
+  border-color: var(--color-brand-500);
+  background-color: var(--color-brand-500);
+}
+
+.radioDot {
+  height: 6px; // h-1.5 w-1.5 (no token for 6px)
+  width: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-white);
+
+  // Unchecked branch: white dot that blends into the dark surface.
+  &Unchecked {
+    background-color: var(--color-white);
+
+    .dark & {
+      background-color: #1e2636; // dark:bg-[#1e2636] (literal arbitrary value)
+    }
+  }
+}
