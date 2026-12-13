@@ -1,7 +1,8 @@
 // Design tokens — single source of truth for the Matisse visual system.
 // Color scales (brand/gray/success/error/warning) are emitted by Tailwind v4
-// `@theme` in src/index.css until Phase 4 removes it; this file defines the
-// semantic layer plus the scales Tailwind does not expose as variables.
+// `@theme` in src/index.css (kept permanently as the CSS-variable engine per
+// visual-refresh RFC §5); this file defines the semantic layer plus the
+// scales Tailwind does not expose as variables.
 
 :root {
   color-scheme: light;
