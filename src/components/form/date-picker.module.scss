@@ -1,0 +1,61 @@
+// DatePicker — flatpickr-backed input styled as a form control.
+
+.wrapper {
+  position: relative;
+}
+
+.input {
+  height: 44px; // h-11
+  width: 100%;
+  border-radius: var(--radius-sm); // rounded-lg (8px)
+  border: 1px solid var(--color-gray-300);
+  appearance: none;
+  padding: 10px var(--space-4); // py-2.5 px-4 (no token for 10px)
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  box-shadow: var(--shadow-theme-xs);
+  background-color: transparent;
+  color: var(--color-gray-800);
+
+  &::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  &:focus {
+    border-color: var(--color-brand-300);
+    outline: none; // focus:outline-hidden
+    box-shadow: 0 0 0 3px rgb(70 95 255 / 0.2); // focus:ring-3 focus:ring-brand-500/20
+  }
+
+  .dark & {
+    background-color: var(--color-gray-900);
+    color: rgb(255 255 255 / 0.9); // dark:text-white/90
+    border-color: var(--color-gray-700);
+
+    &::placeholder {
+      color: rgb(255 255 255 / 0.3); // dark:placeholder:text-white/30
+    }
+
+    &:focus {
+      border-color: var(--color-brand-800);
+    }
+  }
+}
+
+.iconWrap {
+  position: absolute;
+  right: var(--space-3); // right-3
+  top: 50%;
+  transform: translateY(-50%); // -translate-y-1/2
+  color: var(--color-gray-500);
+  pointer-events: none;
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.calendarIcon {
+  height: 24px; // size-6
+  width: 24px;
+}
