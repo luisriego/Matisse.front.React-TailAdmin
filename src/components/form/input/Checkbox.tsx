@@ -1,4 +1,5 @@
 import type React from "react";
+import styles from "./Checkbox.module.scss";
 
 interface CheckboxProps {
   label?: string;
@@ -19,23 +20,20 @@ const Checkbox: React.FC<CheckboxProps> = ({
 }) => {
   return (
     <label
-      className={`flex items-center space-x-3 group cursor-pointer ${
-        disabled ? "cursor-not-allowed opacity-60" : ""
-      }`}
+      className={`${styles.checkbox} ${disabled ? styles.checkboxDisabled : ""}`}
     >
-      <div className="relative w-5 h-5">
+      <div className={styles.wrapper}>
         <input
           id={id}
           type="checkbox"
-          className={`w-5 h-5 appearance-none cursor-pointer dark:border-gray-700 border border-gray-300 checked:border-transparent rounded-md checked:bg-brand-500 disabled:opacity-60 
-          ${className}`}
+          className={`${styles.input} ${className}`}
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
           disabled={disabled}
         />
         {checked && (
           <svg
-            className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-none top-1/2 left-1/2"
+            className={styles.checkIcon}
             xmlns="http://www.w3.org/2000/svg"
             width="14"
             height="14"
@@ -53,7 +51,7 @@ const Checkbox: React.FC<CheckboxProps> = ({
         )}
         {disabled && (
           <svg
-            className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-none top-1/2 left-1/2"
+            className={styles.checkIcon}
             xmlns="http://www.w3.org/2000/svg"
             width="14"
             height="14"
@@ -71,7 +69,7 @@ const Checkbox: React.FC<CheckboxProps> = ({
         )}
       </div>
       {label && (
-        <span className="text-sm font-medium text-gray-800 dark:text-gray-200">
+        <span className={styles.labelText}>
           {label}
         </span>
       )}

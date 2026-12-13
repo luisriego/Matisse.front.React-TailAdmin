@@ -1,0 +1,63 @@
+// Checkbox — custom checkbox with appearance-none native input and overlay check icons.
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3); // space-x-3
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkboxDisabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.wrapper {
+  position: relative;
+  width: 20px; // w-5 h-5
+  height: 20px;
+}
+
+.input {
+  width: 20px; // w-5 h-5
+  height: 20px;
+  appearance: none;
+  cursor: pointer;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-xs); // rounded-md (6px)
+  background-color: transparent;
+
+  .dark & {
+    border-color: var(--color-gray-700);
+  }
+
+  &:checked {
+    border-color: transparent;
+    background-color: var(--color-brand-500);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+// Centered overlay icon (check state or disabled state).
+.checkIcon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.labelText {
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-800);
+
+  .dark & {
+    color: var(--color-gray-200);
+  }
+}

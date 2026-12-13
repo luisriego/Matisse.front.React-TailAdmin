@@ -1,0 +1,93 @@
+// TextArea — textarea primitive with default / error / disabled states.
+
+.wrapper {
+  position: relative;
+}
+
+.textarea {
+  width: 100%;
+  border-radius: var(--radius-sm); // rounded-lg (8px)
+  border: 1px solid transparent;
+  padding: 10px var(--space-4); // py-2.5 px-4 (no token for 10px)
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  box-shadow: var(--shadow-theme-xs);
+
+  &:focus {
+    outline: none; // focus:outline-hidden (replaced by explicit ring below)
+  }
+}
+
+.textareaDefault {
+  background-color: transparent;
+  color: var(--color-gray-900);
+  border-color: var(--color-gray-300);
+
+  &:focus {
+    border-color: var(--color-brand-300);
+    box-shadow: 0 0 0 3px rgb(70 95 255 / 0.1); // focus:ring-3 focus:ring-brand-500/10
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background-color: var(--color-gray-900);
+    color: rgb(255 255 255 / 0.9); // dark:text-white/90
+
+    &:focus {
+      border-color: var(--color-brand-800);
+    }
+  }
+}
+
+.textareaError {
+  background-color: transparent;
+  border-color: var(--color-gray-300);
+
+  &:focus {
+    border-color: var(--color-error-300);
+    box-shadow: 0 0 0 3px rgb(240 68 56 / 0.1); // focus:ring-3 focus:ring-error-500/10
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background-color: var(--color-gray-900);
+    color: rgb(255 255 255 / 0.9); // dark:text-white/90
+
+    &:focus {
+      border-color: var(--color-error-800);
+    }
+  }
+}
+
+.textareaDisabled {
+  background-color: var(--color-gray-100);
+  opacity: 0.5;
+  color: var(--color-gray-500);
+  border-color: var(--color-gray-300);
+  cursor: not-allowed;
+  // NOTE: legacy invalid class "opacity40" dropped (no-op, not valid CSS).
+
+  .dark & {
+    background-color: var(--color-gray-800);
+    color: var(--color-gray-400);
+    border-color: var(--color-gray-700);
+  }
+}
+
+.hint {
+  margin-top: var(--space-2); // mt-2
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+}
+
+.hintDefault {
+  color: var(--color-gray-500);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.hintError {
+  color: var(--color-error-500);
+}
