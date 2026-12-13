@@ -128,11 +128,13 @@
 // --- Modal form --------------------------------------------------------------------------
 
 // Inner scrollable body of the edit-profile modal.
+// The modal panel width comes from the legacy `max-w-[700px] m-4` inline
+// classes (the shared Modal no longer exposes a className escape hatch).
 // `no-scrollbar` is an app-defined utility (see index.css) kept as a literal class.
 .modalBody {
   position: relative;
   width: 100%;
-  max-width: 700px;
+  max-width: 700px; // legacy max-w-[700px]
   overflow-y: auto;
   border-radius: 24px;
   background-color: var(--color-white);

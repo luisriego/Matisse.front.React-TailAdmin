@@ -45,11 +45,14 @@
 
 // --- Layout -------------------------------------------------------------------------
 
-// Inner scrollable body of the modal. The panel width comes from the Modal
-// `className` escape hatch (`w-3/4 max-w-[700px]`).
+// Inner scrollable body of the modal. The modal panel width comes from the
+// legacy `w-3/4 max-w-[700px]` inline classes, moved here for parity (the
+// shared Modal no longer exposes a className escape hatch).
 // `no-scrollbar` is an app-defined utility (see index.css) kept as a literal class.
 .modalBody {
   position: relative;
+  width: 75%; // legacy w-3/4
+  max-width: 700px; // legacy max-w-[700px]
   overflow-y: auto;
   border-radius: 24px;
   background-color: var(--color-white);

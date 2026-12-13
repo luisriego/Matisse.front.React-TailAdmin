@@ -103,7 +103,7 @@ const EditUnitModal: React.FC<EditUnitModalProps> = ({ isOpen, onClose, unit, on
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="w-3/4 max-w-[700px]">
+    <Modal isOpen={isOpen} onClose={onClose}>
       <div className={`no-scrollbar ${styles.modalBody}`}>
         <div className={styles.modalHeader}>
           <h4 className={styles.modalTitle}>Editar Informação da Unidade</h4>

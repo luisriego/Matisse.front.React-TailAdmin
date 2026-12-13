@@ -36,8 +36,8 @@ const BulkAddUnitsModal: React.FC<BulkAddUnitsModalProps> = ({ isOpen, onClose, 
   if (!isOpen) return null;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="w-full max-w-[720px] p-4 lg:p-10">
-      <div className={styles.panel}>
+    <Modal isOpen={isOpen} onClose={onClose}>
+      <div className={`${styles.panel} modal-body-padding`}>
         <div>
           <h4 className={styles.title}>
             Inicializar Edifício (Em Massa)

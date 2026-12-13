@@ -2,17 +2,36 @@
 
 // BulkAddUnitsModal — wrapper panel for the resident-units bulk initialization form.
 
-// Inner content wrapper. The panel width/padding comes from the Modal
-// `className` escape hatch (`w-full max-w-[720px] p-4 lg:p-10`).
+// Inner content wrapper. The panel width/padding comes from the legacy
+// `w-full max-w-[720px] p-4 lg:p-10` inline classes (the shared Modal no
+// longer exposes a className escape hatch). The padding is applied both to
+// this panel and to the shared Modal body element (see the helper below).
 .panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+  width: 100%; // legacy w-full
+  max-width: 720px; // legacy max-w-[720px]
+  padding: var(--space-4); // legacy p-4
   border-radius: 24px; // rounded-2xl — no radius token beyond xl
   background-color: var(--color-white);
 
+  @include respond("lg") {
+    padding: 40px; // legacy lg:p-10
+  }
+
   .dark & {
     background-color: var(--color-gray-900);
+  }
+}
+
+// The legacy `p-4 lg:p-10` lived on the shared Modal body element (outside
+// this panel). Applied via a global helper class to keep the old visual.
+:global(.modal-body-padding) {
+  padding: var(--space-4); // legacy p-4
+
+  @include respond("lg") {
+    padding: 40px; // legacy lg:p-10
   }
 }
 

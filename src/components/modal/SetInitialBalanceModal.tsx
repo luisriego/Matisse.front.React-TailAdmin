@@ -254,7 +254,7 @@ const SetInitialBalanceModal: React.FC<SetInitialBalanceModalProps> = ({ isOpen,
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="w-3/4 max-w-[500px]">
+    <Modal isOpen={isOpen} onClose={onClose}>
       <div className={`no-scrollbar ${styles.modalBody}`}>
         <div className={styles.modalHeader}>
           <h4 className={styles.modalTitle}>Definir Saldo Inicial</h4>

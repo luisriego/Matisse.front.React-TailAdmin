@@ -6,8 +6,6 @@ export type ModalWidth = "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl";
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
-  /** Legacy escape hatch: raw class string appended to the module styles. */
-  className?: string;
   title?: string;
   children: React.ReactNode;
   showCloseButton?: boolean;
@@ -34,7 +32,6 @@ export const Modal: React.FC<ModalProps> = ({
   onClose,
   children,
   title,
-  className,
   showCloseButton = true,
   isFullscreen = false,
   width = "lg",
@@ -88,7 +85,7 @@ export const Modal: React.FC<ModalProps> = ({
       )}
       <div
         ref={modalRef}
-        className={`${panelClasses} ${className ?? ""}`.trim()}
+        className={panelClasses}
         onClick={(e) => e.stopPropagation()}
       >
         {showCloseButton && (

@@ -75,7 +75,7 @@ const EditAccountModal: React.FC<EditAccountModalProps> = ({ isOpen, onClose, ac
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="w-3/4 max-w-[700px]">
+    <Modal isOpen={isOpen} onClose={onClose}>
       <div className={`no-scrollbar ${styles.modalBody}`}>
         <div className={styles.modalHeader}>
           <h4 className={styles.modalTitle}>Editar Conta</h4>

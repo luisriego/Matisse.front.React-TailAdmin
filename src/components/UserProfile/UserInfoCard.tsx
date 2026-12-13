@@ -91,7 +91,7 @@ export default function UserInfoCard() {
         </button>
       </div>
 
-      <Modal isOpen={isOpen} onClose={closeModal} className="max-w-[700px] m-4">
+      <Modal isOpen={isOpen} onClose={closeModal}>
         <div className={`no-scrollbar ${styles.modalBody}`}>
           <div className={styles.modalHeader}>
             <h4 className={styles.modalTitle}>

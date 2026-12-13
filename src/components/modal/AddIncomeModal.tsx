@@ -132,7 +132,7 @@ const AddIncomeModal: React.FC<AddIncomeModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="w-3/4 max-w-[800px]">
+    <Modal isOpen={isOpen} onClose={onClose}>
       <div className={`no-scrollbar ${styles.modalBody}`}>
         <div className={styles.modalHeader}>
           <h4 className={styles.modalTitle}>Registrar Novo Ingresso</h4>
