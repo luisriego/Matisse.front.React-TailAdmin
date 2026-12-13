@@ -1,0 +1,89 @@
+// Switch — toggle switch with blue/gray color variants and disabled state.
+
+.switchLabel {
+  display: flex;
+  cursor: pointer;
+  user-select: none;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  font-weight: var(--font-weight-medium);
+}
+
+.labelEnabled {
+  color: var(--color-gray-700);
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.labelDisabled {
+  color: var(--color-gray-400);
+}
+
+.trackWrapper {
+  position: relative;
+}
+
+.track {
+  display: block;
+  height: 24px; // h-6
+  width: 44px; // w-11
+  border-radius: var(--radius-full);
+  transition-property: background-color;
+  transition-duration: 150ms; // duration-150 (literal; token is 120ms)
+  transition-timing-function: linear; // ease-linear
+}
+
+.trackBlueOn {
+  background-color: var(--color-brand-500);
+}
+
+.trackOff {
+  background-color: var(--color-gray-200);
+
+  .dark & {
+    background-color: rgb(255 255 255 / 0.1); // dark:bg-white/10
+  }
+}
+
+.trackGrayOn {
+  background-color: var(--color-gray-800);
+
+  .dark & {
+    background-color: rgb(255 255 255 / 0.1); // dark:bg-white/10
+  }
+}
+
+.trackDisabled {
+  background-color: var(--color-gray-100);
+  pointer-events: none;
+
+  .dark & {
+    background-color: var(--color-gray-800);
+  }
+}
+
+.knob {
+  position: absolute;
+  left: 2px; // left-0.5 (no token for 2px)
+  top: 2px; // top-0.5
+  height: 20px; // h-5 w-5
+  width: 20px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-theme-sm);
+  transition-property: transform;
+  transition-duration: 150ms; // duration-150 (literal)
+  transition-timing-function: linear; // ease-linear
+}
+
+.knobOn {
+  transform: translateX(100%); // translate-x-full
+}
+
+.knobOff {
+  transform: translateX(0); // translate-x-0
+}
