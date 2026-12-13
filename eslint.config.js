@@ -23,6 +23,19 @@ export default tseslint.config(
         'warn',
         { allowConstantExport: true },
       ],
+      // Visual-refresh RFC §5: no inline Tailwind classes in source.
+      // Layout comes from colocated *.module.scss files; only app-defined
+      // utility classes (sr-only, no-scrollbar, custom-scrollbar, fill-current,
+      // w-full, dropdown-toggle) are allowed as literal strings.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'JSXAttribute[name.name="className"] > Literal[value=/[^a-zA-Z0-9-]/]',
+          message:
+            'Inline Tailwind classes are banned (visual-refresh RFC §5): move styles to the component *.module.scss file.',
+        },
+      ],
     },
   },
 )

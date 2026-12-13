@@ -3,17 +3,15 @@ import { FC, ReactNode, FormEvent } from "react";
 interface FormProps {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   children: ReactNode;
-  className?: string;
 }
 
-const Form: FC<FormProps> = ({ onSubmit, children, className }) => {
+const Form: FC<FormProps> = ({ onSubmit, children }) => {
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault(); 
         onSubmit(event);
       }}
-      className={` ${className}`} 
     >
       {children}
     </form>
