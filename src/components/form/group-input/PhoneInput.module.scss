@@ -1,0 +1,126 @@
+// PhoneInput — tel input with an overlaid country-code select (start or end).
+
+.wrapper {
+  position: relative;
+  display: flex;
+}
+
+.selectWrapStart {
+  position: absolute; // anchored to the left edge of the wrapper
+}
+
+.selectWrapEnd {
+  position: absolute;
+  right: 0;
+}
+
+// Shared country select base; corner side differs per position.
+.countrySelect {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-right: 1px solid var(--color-gray-200);
+  background-color: transparent;
+  padding: var(--space-3) 32px var(--space-3) 14px; // py-3 pl-3.5 pr-8 (no tokens for 14px/32px)
+  line-height: 1.25; // leading-tight
+  color: var(--color-gray-700);
+
+  &:focus {
+    border-color: var(--color-brand-300);
+    outline: none; // focus:outline-hidden
+    box-shadow: 0 0 0 3px rgb(70 95 255 / 0.1); // focus:ring-3 focus:ring-brand-500/10
+  }
+
+  .dark & {
+    border-color: var(--color-gray-800);
+    color: var(--color-gray-400);
+  }
+}
+
+.countrySelectStart {
+  border-top-left-radius: var(--radius-sm); // rounded-l-lg
+  border-bottom-left-radius: var(--radius-sm);
+}
+
+.countrySelectEnd {
+  border: 0;
+  border-left: 1px solid var(--color-gray-200);
+  border-top-right-radius: var(--radius-sm); // rounded-r-lg
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.option {
+  color: var(--color-gray-700);
+
+  .dark & {
+    background-color: var(--color-gray-900);
+    color: var(--color-gray-400);
+  }
+}
+
+.chevronWrap {
+  position: absolute;
+  top: 0;
+  bottom: 0; // inset-y-0
+  right: var(--space-3); // right-3
+  display: flex;
+  align-items: center;
+  color: var(--color-gray-700);
+  pointer-events: none;
+
+  .dark & {
+    color: var(--color-gray-400);
+  }
+}
+
+.chevronIcon {
+  stroke: currentColor; // stroke-current
+}
+
+.phoneInput {
+  height: 44px; // h-11
+  width: 100%;
+  border-radius: var(--radius-sm); // rounded-lg (8px)
+  border: 1px solid var(--color-gray-300);
+  background-color: transparent;
+  padding: var(--space-3) var(--space-4); // py-3 px-4
+  font-size: var(--font-size-sm);
+  line-height: var(--font-size-sm--line);
+  color: var(--color-gray-800);
+  box-shadow: var(--shadow-theme-xs);
+
+  &::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  &:focus {
+    border-color: var(--color-brand-300);
+    outline: none; // focus:outline-hidden
+    box-shadow: 0 0 0 3px rgb(70 95 255 / 0.1); // focus:ring-3 focus:ring-brand-500/10
+  }
+
+  .dark & {
+    background-color: var(--color-gray-900);
+    color: rgb(255 255 255 / 0.9); // dark:text-white/90
+
+    &::placeholder {
+      color: rgb(255 255 255 / 0.3); // dark:placeholder:text-white/30
+    }
+
+    &:focus {
+      border-color: var(--color-brand-800);
+    }
+  }
+
+  // NOTE: legacy `dark:bg-dark-900` dropped — no --color-dark-900 token
+  // exists, so the class was a no-op; dark:bg-gray-900 above already applies.
+}
+
+// Side padding clears the overlaid country select (pl/pr-[84px] arbitrary values).
+.phoneInputSelectStart {
+  padding-left: 84px; // pl-[84px] (literal arbitrary value)
+}
+
+.phoneInputSelectEnd {
+  padding-right: 84px; // pr-[84px] (literal arbitrary value)
+}
