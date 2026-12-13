@@ -1,13 +1,14 @@
 import React from 'react';
 import { useNotification } from '../../context/NotificationContext';
 import Alert from '../ui/alert/Alert';
+import styles from './NotificationContainer.module.scss';
 
 const NotificationContainer: React.FC = () => {
   const { notifications, removeNotification } = useNotification();
 
   return (
-    <div className="fixed top-25 right-5 z-50 w-full max-w-sm">
-      <div className="space-y-3">
+    <div className={styles.container}>
+      <div className={styles.list}>
         {notifications.map(notification => (
           <Alert
             key={notification.id}

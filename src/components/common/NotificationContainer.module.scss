@@ -1,0 +1,16 @@
+// NotificationContainer — fixed toast stack for global notifications.
+
+.container {
+  position: fixed;
+  top: 100px; // top-25 (no token for 100px)
+  right: var(--space-5); // right-5
+  z-index: 50; // literal: between --z-dropdown and --z-header
+  width: 100%;
+  max-width: 384px; // max-w-sm (24rem)
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3); // space-y-3
+}
